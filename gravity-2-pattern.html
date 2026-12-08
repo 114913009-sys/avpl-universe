@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>重力與軌道・完整展間雛型｜觀測・規律・原因</title>
+<title>規律・克卜勒的橢圓廳｜AVPL遨遊宇宙</title>
 <style>
   :root{
     --ink:#e6eefb; --ink-dim:#8ea3c4;
@@ -132,6 +132,106 @@
 .tk .lamp{flex:0 0 11px;height:11px;margin-top:4px;border-radius:50%;background:#2c2c3c;border:1px solid #6a6a80;transition:all .3s}
 .tk.done{color:#8ef0b0}
 .tk.done .lamp{background:#3ddc84;border-color:#3ddc84;box-shadow:0 0 8px #3ddc84,0 0 2px #fff inset}
+/* ================= v2：天堡夜巡版新增樣式 ================= */
+#compass{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:21;display:none;align-items:center;gap:10px;
+  background:var(--panel);border:1px solid rgba(255,210,122,.45);border-radius:18px;padding:5px 8px 5px 12px;font-size:13px;letter-spacing:.05em;max-width:calc(100vw - 32px)}
+#compass .arr{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;color:var(--gold);font-size:17px;transition:transform .15s}
+#compass .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#compass .txt b{color:var(--gold);font-weight:600}
+#compass button{font-size:12px;padding:3px 10px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;white-space:nowrap}
+#compass button.on{background:var(--gold);color:#141005}
+#banner{position:fixed;top:24%;left:50%;transform:translateX(-50%);z-index:30;text-align:center;pointer-events:none;opacity:0;transition:opacity .7s}
+#banner.show{opacity:1}
+#banner .act{font-size:13px;letter-spacing:.4em;color:var(--ink-dim)}
+#banner .nm{font-family:"Noto Serif TC","PMingLiU",serif;font-size:40px;letter-spacing:.3em;color:var(--gold);text-shadow:0 0 24px rgba(255,210,122,.55);margin:6px 0}
+#banner .lb{font-size:14px;letter-spacing:.2em;color:#dfe8f2}
+#tray{position:fixed;left:16px;bottom:22px;z-index:20;display:none;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+#tray .tl{font-size:11px;letter-spacing:.2em;color:var(--ink-dim);margin-right:4px}
+#tray .slot{width:30px;height:30px;border-radius:50%;border:1px dashed #4a5878;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-size:16px;color:#4a5878}
+#tray .slot.on{border:1px solid var(--gold);color:#141005;background:radial-gradient(circle,#fff3c8,#ffd27a 60%,#c99a3a);box-shadow:0 0 10px rgba(255,210,122,.7)}
+#gearBtn{position:fixed;top:16px;right:16px;z-index:26;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:50%;width:36px;height:36px;font-size:17px;cursor:pointer;display:none}
+#setPanel{position:fixed;top:58px;right:16px;z-index:46;width:240px;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:5px;padding:12px 14px;display:none;font-size:13px}
+#setPanel h3{font-size:12px;letter-spacing:.25em;color:var(--field);margin-bottom:10px}
+#setPanel .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px}
+#setPanel select{background:#0a1224;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:3px}
+#setPanel .note{font-size:11px;color:var(--ink-dim);line-height:1.6;margin-top:6px}
+#stList{border-top:1px solid var(--line);margin:4px 0 6px;padding-top:6px}
+#stList .srow{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:4px;color:var(--ink-dim)}
+#stList .srow.cur{color:var(--gold)} #stList .srow.done{color:var(--ink)}
+#stList .srow .st{width:16px;text-align:center}
+#stList .srow .nm{flex:1}
+#stList .srow button{font-size:10.5px;padding:1px 7px;background:transparent;border:1px solid var(--line);color:var(--field);border-radius:3px;cursor:pointer}
+#stList .srow button:disabled{opacity:.3;cursor:default}
+.sidePanel .pcol{float:right;font-size:11px;padding:1px 7px}
+.sidePanel.min > :not(h3){display:none}
+.vchart{display:block;width:100%;height:120px;margin-top:6px;background:#0a1224;border-radius:3px}
+.sidePanel{max-height:calc(100vh - 170px)}
+.mini{font-size:11.5px;color:var(--ink-dim);line-height:1.6;margin:4px 0}
+#modal canvas.game{width:100%;height:auto;border:1px solid var(--line);display:block}
+.grow{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13.5px}
+.grow input[type=range]{flex:1}
+.grow b{min-width:64px;text-align:right}
+.lockNote{font-size:11.5px;color:var(--warn);margin:4px 0}
+/* 對話框模式 */
+#modalBack.rpgMode{align-items:flex-end;background:rgba(4,6,12,.35)}
+#modalBack.rpgMode #modal{max-width:760px;margin-bottom:26px;padding:16px 18px}
+.rpg{display:flex;gap:16px;align-items:flex-start}
+.rpg .face{flex:0 0 74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-size:34px;color:#141005;
+  background:radial-gradient(circle at 35% 30%,#fff6dc,var(--c) 70%);box-shadow:0 0 0 3px rgba(255,255,255,.15),0 0 18px var(--c)}
+.rpg .rtxt{flex:1;min-width:0}
+.rpg h2{margin-bottom:0!important;font-size:18px!important}
+.rpg p{min-height:3.6em;margin:8px 0 4px!important}
+.rpg .foot{align-items:center}
+.rpg .cnt{font-size:11px;color:var(--ink-dim);margin-right:auto}
+/* 題目 */
+#modalBack.quiz #modal,#modalBack.game #modal{max-width:620px}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;color:var(--ink-dim)}
+.qhead .lv{border:1px solid var(--field);color:var(--field);border-radius:10px;padding:1px 9px;letter-spacing:.1em}
+.qhead .qno{flex:1}
+.hearts{color:#ff7a8c;letter-spacing:.15em;font-size:15px}
+#modal h2.qh{font-family:"Noto Sans TC",sans-serif;font-size:17px;line-height:1.7;letter-spacing:.03em;color:var(--ink);margin-bottom:8px}
+#modal .opts.col{flex-direction:column}
+#modal .opts button:disabled{opacity:.45;cursor:default;background:transparent;color:var(--field)}
+#modal .opts button.pick{background:var(--field);color:#0a1020;opacity:1}
+.mchk{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:3px;padding:8px 10px;font-size:14.5px;cursor:pointer}
+.mchk input{margin-top:5px}
+.opts.fill{align-items:center}
+.opts.fill input{flex:0 0 160px;background:#0a1224;border:1px solid var(--field);border-radius:3px;color:var(--ink);padding:8px;font-size:16px;font-family:inherit}
+.opts .unit{color:var(--ink-dim);font-size:14px}
+.mrowq{display:flex;align-items:center;gap:10px;font-size:14.5px}
+.mrowq span{width:70px}
+.mrowq select{flex:1;background:#0a1224;color:var(--ink);border:1px solid var(--field);border-radius:3px;padding:6px;font-size:14px}
+.olist{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;width:100%;padding:6px;border-radius:4px}
+.olist.slots{border:1px dashed var(--gold);background:rgba(255,210,122,.05)}
+.chip{border:1px solid var(--field);color:var(--field);border-radius:16px;padding:6px 14px;font-size:14.5px;cursor:pointer;user-select:none}
+.olist.slots .chip{border-color:var(--gold);color:var(--gold)}
+.chip:focus{outline:2px solid var(--gold)}
+.ohint{font-size:11.5px;color:var(--ink-dim);width:100%}
+.qfb{font-size:14px;line-height:1.8;margin-top:8px;border-radius:4px;display:none}
+.qfb.ok,.qfb.bad,.qfb.info{display:block;padding:9px 12px}
+.qfb.ok{border:1px solid var(--ok);background:rgba(142,240,176,.07)}
+.qfb.bad{border:1px solid var(--warn);background:rgba(255,154,122,.07)}
+.qfb.info{border:1px solid var(--line)}
+.qfb .ev{font-size:12.5px;color:var(--ink-dim);margin-top:4px}
+#modal .foot button.ghost{border-color:var(--line);color:var(--ink-dim)}
+#hunt{width:100%;height:auto;cursor:crosshair;border:1px solid var(--line)}
+.nights{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.nights button{flex:1;padding:6px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:3px;cursor:pointer;font-size:13px}
+.nights button.on{border-color:var(--gold);color:var(--gold);background:rgba(255,210,122,.1)}
+#certImg{width:100%;border-radius:4px;display:block;margin:6px 0}
+#map h3.clickable{cursor:pointer;pointer-events:auto}
+#map.min > :not(h3){display:none!important}
+#map.min{padding-bottom:4px}
+@media (max-width:680px){
+  #zoneTag{display:none}
+  #map{top:84px}
+  #toast{bottom:auto!important;top:122px}
+  #modalBack.rpgMode #modal{margin-bottom:8px}
+  .rpg{gap:10px}
+  #banner .nm{font-size:28px}
+  #compass{top:40px;font-size:12px}
+  .rpg .face{flex-basis:52px;height:52px;font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -139,31 +239,43 @@
 
 <div id="intro">
   <div class="intro-card">
-    <div class="eyebrow">重力與軌道・完整展間雛型</div>
-    <h1>觀測・規律・原因</h1>
-    <h2>從第谷的觀測台，走進克卜勒的橢圓，抵達牛頓的發射場</h2>
+    <div class="eyebrow">重力與軌道・第 2 間</div>
+    <h1>規律・克卜勒的橢圓廳</h1>
+    <h2></h2>
     <div class="ctrl-list">
       <div class="ctrl-row"><span class="key">W A S D</span><span>移動（Shift 快跑）</span></div>
-      <div class="ctrl-row"><span class="key">↑↓←→</span><span>轉動視角（純鍵盤可玩）</span></div>
-      <div class="ctrl-row"><span class="key">滑鼠</span><span>也可轉視角（點畫面鎖定、Esc 解鎖）</span></div>
-      <div class="ctrl-row"><span class="key">E</span><span>互動（靠近門、展板、人物時）</span></div>
+      <div class="ctrl-row"><span class="key">↑↓←→／滑鼠</span><span>轉動視角（點畫面鎖定、Esc 解鎖）</span></div>
+      <div class="ctrl-row"><span class="key">E</span><span>互動（靠近人物、展板、發光處時）</span></div>
+      <div class="ctrl-row"><span class="key">上方羅盤</span><span>指出下一站；按「自動前往」會自己走過去</span></div>
       <div class="ctrl-row"><span class="key">H</span><span>回到入口大廳</span></div>
     </div>
     <button id="startBtn">進 入 展 間</button>
-    <div class="intro-note">三道門依序解鎖：觀測（第谷的觀測台）→ 規律（克卜勒的橢圓廳）→ 原因（牛頓的發射場），全數完成後開啟反思展區。右下角可隨時呼叫 AI 老師——在 Claude 環境中執行時為真實 AI 對話，離線時按 ⚙ 可填入自己的 API Key。左側任務地圖底部有示範用全解鎖捷徑。</div>
+    <div class="intro-note"></div>
   </div>
 </div>
 
-<div class="hud" id="zoneTag">目前區域<b id="zoneName">入口大廳</b></div>
+<div class="hud" id="zoneTag">目前區域<b id="zoneName">天堡</b></div>
 
 <div class="hud" id="map">
   <h3>任務地圖</h3>
-  <div class="mrow open" id="m0"><span class="st">◆</span><span class="nm">入口大廳</span><button data-z="0">前往</button></div>
-  <div class="mrow open" id="m1"><span class="st">○</span><span class="nm">觀測・第谷的觀測台</span><button data-z="1">前往</button></div>
-  <div class="mrow" id="m2"><span class="st">🔒</span><span class="nm">規律・克卜勒的橢圓廳</span><button data-z="2" disabled>前往</button></div>
-  <div class="mrow" id="m3"><span class="st">🔒</span><span class="nm">原因・牛頓的發射場</span><button data-z="3" disabled>前往</button></div>
+  <div class="mrow open" id="m2"><span class="st">○</span><span class="nm">規律・克卜勒的橢圓廳</span><button data-z="2">起點</button></div>
+  <div id="stList"></div>
   <div class="mrow" id="m4"><span class="st">🔒</span><span class="nm">反思展區</span><button data-z="4" disabled>前往</button></div>
   <button id="unlockAll" class="clickable">示範用：解鎖全部</button>
+</div>
+
+<div id="compass" data-bt-skip><span class="arr" id="cArr">▲</span><span class="txt" id="cTxt">—</span><button id="autoGo">自動前往</button></div>
+<div id="banner"><div class="act" id="bAct"></div><div class="nm" id="bName"></div><div class="lb" id="bLabel"></div></div>
+<div id="tray"><span class="tl">定律碎片</span></div>
+<button id="gearBtn" data-bt-skip title="設定">⚙</button>
+<div id="setPanel" data-bt-skip>
+  <h3>設定</h3>
+  <div class="row"><label for="sSound">音效</label><input type="checkbox" id="sSound"></div>
+  <div class="row"><label for="sVol">音量</label><input type="range" id="sVol" min="0" max="1" step="0.05"></div>
+  <div class="row"><label for="sQual">畫面品質</label><select id="sQual"><option value="high">高</option><option value="std">標準</option><option value="low">省電</option></select></div>
+  <div class="row"><label for="sCalm">減少動態效果</label><input type="checkbox" id="sCalm"></div>
+  <div class="row"><button id="sReset" style="font-size:12px;background:transparent;border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:3px 8px;cursor:pointer">清除本間進度，重新開始</button></div>
+  <div class="note">進度存在這台裝置的瀏覽器裡（依班級座號分開）。</div>
 </div>
 
 <div id="toast"></div>
@@ -183,62 +295,20 @@
   <form id="aiForm"><input id="aiInput" placeholder="向 AI 老師提問…" autocomplete="off"><button id="aiSend" type="submit">送出</button></form>
 </div>
 
-<!-- 關卡一：探究表與試算器 -->
-<div class="sidePanel" id="p1">
-  <h3>第谷的探究表</h3>
-  <div class="readout">走到牆邊的行星資料板抄錄數據（至少 4 顆）</div>
-  <div class="records" id="t1rec">（尚未抄錄任何行星）</div>
-  <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">
-    <div class="readout">試算：找出「不隨行星改變」的量</div>
-    <div class="expBtns" id="pBtns">
-      <span style="font-size:12px;color:var(--ink-dim);line-height:2.2">T 的次方</span>
-      <button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button>
-    </div>
-    <div class="expBtns" id="qBtns">
-      <span style="font-size:12px;color:var(--ink-dim);line-height:2.2">R 的次方</span>
-      <button data-q="1">1</button><button data-q="2">2</button><button data-q="3">3</button>
-    </div>
-    <button id="t1calc" class="primary" style="width:100%" disabled>計算 Tᵖ／Rᑫ</button>
-    <div class="records" id="t1out"></div>
-    <button id="t1pred" style="width:100%;margin-top:8px;display:none">預測一顆新行星</button>
-  </div>
-</div>
-
-<!-- 關卡二：軌道模型面板 -->
 <div class="sidePanel" id="p2">
-  <h3>克卜勒的軌道模型</h3>
+  <h3>克卜勒的軌道模型 <button class="pcol" data-bt-skip>收合</button></h3>
   <div class="row"><label>離心率 e＝<span id="eV">0.50</span></label><input type="range" id="eSl" min="0.15" max="0.8" step="0.05" value="0.5"></div>
-  <div class="readout">目前速率：<span id="vBar">▮▮▮</span><br><span style="font-size:11px;color:var(--ink-dim)">掃過的扇形每 1.4 秒換一塊顏色——面積相等嗎？</span></div>
-  <div class="records" id="t2task">
-    任務：
-    <div class="tk" data-tk="2-0"><i class="lamp"></i><span>① 找出太陽的位置（走近模型按 E）</span></div>
-    <div class="tk" data-tk="2-1"><i class="lamp"></i><span>② 面向軌道，看行星經過近日點</span></div>
-    <div class="tk" data-tk="2-2"><i class="lamp"></i><span>③ 改變離心率兩次，看規律變不變</span></div>
-    <div class="tk" data-tk="2-3"><i class="lamp"></i><span>④ 到「克卜勒的計算台」完成四道計算題</span></div>
-  </div>
+  <div class="readout">目前速率：<span id="vBar">▮▮▮</span><br>到太陽距離 r：<span id="rNow">—</span></div>
+  <div class="mini">地上的扇形每 1.4 秒換一塊顏色——比一比它們的面積。</div>
+  <div class="readout">近日距 r1＝<b id="r1V">—</b>　遠日距 r2＝<b id="r2V">—</b><br>速率比 v1／v2＝<b id="vrV">—</b></div>
+  <div class="records" id="eRec">（改變離心率時會記錄）</div>
 </div>
 
-<!-- 關卡三：發射控制台 -->
-<div class="sidePanel" id="p3">
-  <h3>牛頓的發射控制台</h3>
-  <div class="row"><label>發射高度 r＝<span id="rV">2.0</span> 萬公里</label><input type="range" id="rSl" min="1.6" max="6" step="0.1" value="2.0"></div>
-  <div class="row"><label>發射速率 v＝<span id="vV">3.00</span></label><input type="range" id="vSl" min="1" max="6" step="0.05" value="3.00"></div>
-  <div>燃料 <span id="fV">100</span></div>
-  <div class="budget"><i id="fBar" style="width:100%"></i></div>
-  <button id="fire" class="primary" style="width:100%">點火發射（耗燃料 8）</button>
-  <div class="readout" id="orbOut">軌道預報：—</div>
-  <div class="records" id="t3task">
-    任務：
-    <div class="tk" data-tk="3-0"><i class="lamp"></i><span>① 牛頓大砲：讓砲彈繞地球一整圈</span></div>
-    <div class="tk" data-tk="3-1"><i class="lamp"></i><span>② 圓軌道：進入目標環（r≈3 萬公里）誤差 5% 內</span></div>
-    <div class="tk" data-tk="3-2"><i class="lamp"></i><span>③ 同步軌道：r≈4.2 萬公里、週期約 23 時 56 分</span></div>
-  </div>
-  <div class="records" id="t3rec"></div>
-</div>
 
 <div id="modalBack"><div id="modal"></div></div>
 
-<script>window.BT_CFG={"room": "G2", "l4keep": [2, 3], "ob": [{"x": 400, "y": 2.7, "z": 0, "s": 5, "d": 24}], "exKeys": [], "reflectQs": ["進展間前，我原本以為……（寫下你一開始的想法或預測）", "我在展間裡做了什麼、看到了什麼證據？哪一個操作或畫面最關鍵？", "現在我認為……，因為……（我的想法有沒有改變？用證據說明）", "彗星的軌道離心率很大。它在近日點附近的速率會怎樣？請用「相同時間掃過相同面積」解釋。"]};</script>
+<script>window.BT_CFG={"room": "G2", "variant": "v2-journey", "l4keep": [0, 1, 2, 3], "ob": [{"x": 200, "y": 3.2, "z": 0, "s": 5, "d": 24}, {"x": 215.5, "y": 1.4, "z": -5.6, "s": 1.2, "d": 10}], "exKeys": [], "reflectQs": ["進展間前，我原本以為……（寫下你一開始的想法或預測）", "我在展間裡做了什麼、看到了什麼證據？哪一個操作或畫面最關鍵？", "現在我認為……，因為……（我的想法有沒有改變？用證據說明）", "彗星的軌道離心率很大。它在近日點附近的速率會怎樣？請用「相同時間掃過相同面積」解釋。"]};</script>
+
 <script>
 /* ====================================================================
    BTCore — 九間展間共用核心：行為編碼定義、展間清單、本機儲存、
@@ -642,7 +712,7 @@ function begin(){
   perf0=performance.now();
   S={id:R.id+'-'+Date.now().toString(36),v:1,room:R.id,hall:R.hall,level:R.level,roomName:`${R.door}・${R.name}`,
      student:C.getStudent(),start:new Date().toISOString(),durMs:0,done:false,
-     ua:navigator.userAgent.slice(0,120),
+     ua:navigator.userAgent.slice(0,120),variant:CFG.variant||'',/* v2 patch */
      events:[],episodes:[],answers:[],achievements:[],ai:[],reflection:{},reflectQs:CFG.reflectQs||[]};
   $('btRec').style.display='block';
   emit('NV','enter',R.id,true);
@@ -669,6 +739,9 @@ function emit(c,sub,detail,active){
   if(active){ lastActive={c,t:now()}; startEp(c); }
 }
 BT.emit=emit;
+/* v2 patch：對話框改編為指定代碼（小遊戲＝EX）；手動記錄作答 */
+BT.modalAs=(c,label)=>{ modalCode=c; if(S) emit(c,'minigame',label||'',true); };
+BT.answer=(q,a,why)=>{ if(!S) return; S.answers.push({t:now(),q:String(q).slice(0,160),a:String(a).slice(0,200),why:why||''}); emit('RF','answer',String(q).slice(0,40)+'：'+String(a).slice(0,30),true); };
 
 /* ---------- 被動取樣 ---------- */
 function gaze(cam){
@@ -737,6 +810,7 @@ let lastRange=0;
 document.addEventListener('click',e=>{
   if(!S) return;
   const el=e.target.closest('button,input,select,label,a'); if(!el) return;
+  if(el.closest('[data-bt-skip]')) return; /* v2 patch */
   if(el.closest('#intro,.bt-ov,#modal,#prompt')) return;
   if(el.closest('#aiPanel')){ if(el.id==='aiGear'||el.id==='aiKeySave') return; return; }
   if(el.id==='aiBtn'){ const open=$('aiPanel').style.display!=='flex'; if(open) emit('AI','open','',true); return; }
@@ -747,6 +821,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   if(!S) return;
   const el=e.target; if(!el||el.type!=='range') return;
+  if(el.closest('[data-bt-skip]')) return; /* v2 patch */
   const t=now(); lastActive={c:'EX',t};
   if(t-lastRange>1500){lastRange=t; emit('EX','slider',el.id+'='+el.value,true);}
 },true);
@@ -871,44 +946,475 @@ window.BT=BT;
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* ====================================================================
+   G2 規律・克卜勒的橢圓廳（v2 旅程版）
+   沿用原版：橢圓軌道模型（太陽在焦點、等面積扇形、離心率滑桿）、POE、計算台題目
+   新增：火星擬合小遊戲、等面積扇形建構小遊戲
+   ==================================================================== */
 (function(){
-'use strict';
+const ACTS=[
+  {name:'第一幕・火星的八角分',top:0x1d1a3e,bot:0x8a4f52,fog:0x2c2238,hemiSky:0xffc9a0,hemiGround:0x1a1830,hemi:0.75,sun:0xffb07a,sunI:0.65,stars:0.35,ground:0x1c2420,accent:'#ffb07a'},
+  {name:'第二幕・等面積之夜',top:0x02040c,bot:0x0d1a36,fog:0x070b18,hemiSky:0x8fb0ff,hemiGround:0x0a0f1e,hemi:0.55,sun:0x9fb8ff,sunI:0.35,stars:1.0,ground:0x0f1712,accent:'#8fb8ff'},
+  {name:'第三幕・彗星歸來',top:0x223a66,bot:0xe8a77e,fog:0x40405a,hemiSky:0xffe0c0,hemiGround:0x203040,hemi:0.85,sun:0xffd8a0,sunI:0.8,stars:0.15,ground:0x22302a,accent:'#ffd8a0'}];
+const CT={
+  LEVELS:['','提取訊息','直接推論','詮釋整合','檢驗與評估'], ACTS,
+  PEOPLE:{
+    kepler:{name:'克卜勒',role:'布拉格・皇家數學家（1601 起）',glyph:'克',color:'#7fa8e8',look:{robe:0x1e2a40,trim:0x7fa8e8,ruff:true,beard:0x4a3828}},
+    halley:{name:'哈雷',role:'英國天文學家・1705 年預言彗星回歸',glyph:'哈',color:'#8ef0b0',look:{robe:0x2a3a30,trim:0x8ef0b0,collar:0xf2ede0,hair:0xd8d0c0},
+      chat:'我用牛頓的方法算出：1531、1607、1682 年的彗星是同一顆。它會在 1758 年回來——我看不到了，但它準時回來了。'},
+    guide:{name:'展間導覽',role:'橢圓廳',glyph:'✦',color:'#8ef0b0'}
+  },
+  HOST:'kepler',
+  HOST_AT:[[1.6,20.2],[-12.4,13.6],[-8.4,1.0],[4.6,10.6],[4.6,10.6],[6.6,-14.6],[-2.8,-17.8],[-2.8,-17.8]],
+  HOST_CHAT:['沿著發光的石板走，先到桌前看火星的資料。','試試看，把圓「壓扁」一點。','先猜，再看：它靠近太陽時，會變快還是變慢？','把離心率改幾次。形狀變了，什麼沒變？','哈雷在書桌那邊等你，他帶了一顆彗星來。','天亮了。最後一站，換你解釋這條規律。','五塊碎片拼起來，就是我的第二定律。','我只回答了「怎麼動」。「為什麼」要問下一道門後的人。'],
+  NPCS:[{who:'halley',at:[15.8,-3.4]}],
+  STELE_NAME:'克卜勒的石碑', LAW_WORD:'定律', L4_TITLE:'規律・你的軌道實驗',
+  START_TOAST:'「為了 8 角分，他丟掉了兩千年的圓。」——沿著發光的石板走',
+  ASM_DECOY_HINT:'有假碎片混進去了。回想模型：太陽在中心嗎？相同時間掃過的是相同的弧長，還是相同的面積？',
+  FINAL_AI:'（克卜勒）近日點快、遠日點慢，因為連線掃過的面積相等。但是什麼力在推它？我不知道。',
+  CERT:{eyebrow:'AVPL遨遊宇宙・重力與軌道・規律',title:'橢 圓 廳 證 書',lead:'從火星的八角分出發，親手找出了',big:'等面積定律',
+    line:'行星與太陽的連線，在相同的時間內掃過相同的面積',signs:['Johannes Kepler','Edmond Halley'],seal:'橢圓',next:'規律找到了。原因呢？——牛頓'},
+  LAST_Q:['彗星的軌道離心率很大。','它在近日點附近，','速率會怎麼樣？','','（用「相同時間掃過相同面積」','向 AI 老師解釋你的推理。）'],
+  FALLBACK:{0:['先和大門口的克卜勒說說話。'],
+    1:['正圓的偏差最大在哪些點？把離心率慢慢加大，看偏差怎麼變。','8 角分比第谷的觀測誤差大還是小？'],
+    2:['盯著行星經過太陽附近的那一段——它的速率變了嗎？','灰色小點是橢圓中心，太陽在它旁邊。'],
+    3:['地上的扇形色塊每塊面積相等。連線短的時候，要怎樣才掃得出相同面積？','改變離心率之後，扇形的面積還一樣嗎？'],
+    4:['距離變遠，速率應該變大還是變小？r1v1＝r2v2。','平均軌道半徑是相加除以 2，再用 T²＝R³。'],
+    5:['近日點快，是因為「被推」，還是因為「要掃出相同面積」？','第二定律說了「怎麼動」，有說「為什麼」嗎？'],
+    6:['回想模型：太陽在哪裡？相等的是弧長還是面積？']},
+  STATIONS:[
+    {id:'gate',act:0,name:'橢圓廳大門',label:'布拉格・1600',npc:'kepler',task:'talk',steps:[],piece:null,
+     text:'1600 年，克卜勒來到布拉格，成為第谷的助手。第谷過世後，他接手了二十年的觀測資料。',
+     observe:'聽克卜勒說他和火星的「八年戰爭」。',learn:'好的資料會逼你放棄舊的想法。',pre:'兩千年來，天上的軌道都是正圓。',
+     talk:[{who:'kepler',text:'我是克卜勒。老師第谷留給我一整櫃的火星資料。'},
+       {who:'kepler',text:'我用正圓去套，怎麼算都差了 8 角分。8 角分，大約是滿月寬度的四分之一。'},
+       {who:'kepler',text:'第谷的觀測誤差只有 2 角分——所以那 8 角分不是誤差，是正圓錯了。'},
+       {who:'kepler',text:'沿著發光的石板走五站。答對提問會出現碎片，集滿五塊，拼回我的第二定律。'}],retry:''},
+    {id:'fit',act:0,name:'火星的八角分',label:'計算桌',npc:'kepler',task:'fit',steps:[1,2,3],piece:0,
+     text:'桌上攤著火星在軌道上的十二個觀測位置。用一條曲線把它們全部穿過去。',
+     observe:'調整離心率，讓模型曲線穿過所有觀測點，偏差小於 2 角分。',
+     learn:'行星的軌道是橢圓，太陽在橢圓的一個焦點上（克卜勒第一定律）。',pre:'正圓，還是橢圓？',
+     talk:[{who:'kepler',text:'這是火星的十二個位置。為了看清楚，我把它的扁度放大了（火星真實的離心率約 0.093）。'},
+       {who:'kepler',text:'離心率 e＝0 就是正圓。把 e 慢慢調大，讓曲線穿過每一個點。'}],
+     retry:'回到計算桌，把離心率從 0 慢慢調大，看偏差什麼時候最小。'},
+    {id:'sun',act:1,name:'太陽在哪裡',label:'軌道模型・西側',npc:null,task:'peri',steps:[4,5,6],piece:1,
+     text:'中庭上空的軌道模型：亮的是太陽，灰色小點是橢圓的幾何中心。',
+     observe:'先預測，再面向模型，看行星經過近日點時的速率。',
+     learn:'太陽在焦點上；行星離太陽近時跑得快，離太陽遠時跑得慢。',pre:'先預測，再觀察。',
+     talk:[{who:'guide',text:'上空的模型就是一顆行星的軌道。先做個預測。'}],
+     retry:'回到模型前，看行星經過太陽附近的那一段，再看速率條。'},
+    {id:'area',act:1,name:'等面積',label:'軌道模型・南側',npc:null,task:'ecc',steps:[7,8,9],piece:2,
+     text:'模型下方的扇形色塊，每 1.4 秒換一種顏色——每一塊是行星在相同時間內，與太陽連線掃過的區域。',
+     observe:'看第 3 站東側的「等面積速率」橫幅看板，再用右側面板改變離心率兩次，比較每塊扇形的面積和速率。',
+     learn:'行星與太陽的連線，在相同時間內掃過相同的面積（克卜勒第二定律）。',pre:'形狀變了，什麼沒有變？',
+     talk:[{who:'guide',text:'右側面板的滑桿可以改變離心率。改兩次，看看扇形的面積有沒有跟著改變。'}],
+     retry:'回到模型下方，看扇形：靠近太陽的扇形又短又寬，遠離太陽的又長又窄——面積呢？'},
+    {id:'halley',act:1,name:'哈雷的彗星',label:'哈雷的書桌',npc:'halley',task:'sector',steps:[10,11,12],piece:3,
+     text:'彗星的軌道非常扁。近日點附近一閃而過，遠日點附近卻慢吞吞地走上好幾十年。',
+     observe:'在等面積畫板上，調整遠日點的扇形角度，讓它和近日點扇形的面積相等。',
+     learn:'在近日點與遠日點：r1·v1＝r2·v2；平均軌道半徑 R＝(r1＋r2)／2，仍滿足 T²＝R³。',pre:'同樣一段時間，它在遠方只走了一小步。',
+     talk:[{who:'halley',text:'我是哈雷。我帶來的這顆彗星，軌道比任何行星都扁。'},
+       {who:'halley',text:'畫板上已經畫好它在近日點附近、一段時間內掃過的扇形。請你畫出同樣一段時間裡，它在遠日點附近掃過的扇形。'}],
+     retry:'回到哈雷的畫板：遠日點的連線比較長，扇形角度要大一點還是小一點，面積才會相等？'},
+    {id:'why',act:2,name:'為什麼比較快',label:'黎明的書房',npc:'kepler',task:'talk',steps:[13,14,15],piece:4,
+     text:'克卜勒把三條定律寫進《新天文學》（1609）與《世界的和諧》（1619）。但他始終說不出，是什麼在推動行星。',
+     observe:'用等面積解釋速率變化，並分辨規律能回答、不能回答的問題。',
+     learn:'第二定律描述了「怎麼動」，但沒有說明「為什麼」——那需要牛頓的萬有引力。',pre:'規律說了怎麼動，沒說為什麼動。',
+     talk:[{who:'kepler',text:'天亮了。我把這些規律寫進書裡，可是有一件事我一直說不出來。'},
+       {who:'kepler',text:'行星靠近太陽時跑得快——是什麼東西在推它？我猜是太陽放出某種「力」，但我算不出來。'},
+       {who:'kepler',text:'最後三題，看你能不能分清楚：哪些是規律能回答的，哪些不是。'}],
+     retry:'回到軌道模型：連線短的時候，要掃出相同的面積，行星得怎麼樣？'}
+  ],
+  Q:[
+    {no:1,type:'choice',level:1,prompt:'第谷的行星觀測，精度大約是多少？',options:['約 2 角分','約 8 角分','約 1 度','約 10 度'],ans:0,
+     why:['正確。','8 角分是正圓模型和資料的差距，不是觀測誤差。','1 度＝60 角分，第谷精準得多。','10 度是好幾個拳頭寬，差太多了。'],
+     hint:'回想大門口克卜勒說的話。',evidence:'「第谷的觀測誤差只有 2 角分」——克卜勒',explain:'第谷沒有望遠鏡，卻把誤差壓到約 2 角分。'},
+    {no:2,type:'choice',level:2,prompt:'用正圓計算火星軌道，和第谷的資料差了 8 角分。克卜勒為什麼不把它當成誤差忽略？',
+     options:['第谷的觀測誤差只有約 2 角分，8 角分遠大於誤差，代表模型本身錯了','8 角分非常大，肉眼一眼就看得出來','他不信任第谷的資料','正圓太難計算，他想換個簡單的形狀'],ans:0,
+     why:['正確。','8 角分大約是滿月寬度的四分之一，並不是一眼就看得出來。','正好相反：他非常信任第谷的資料。','橢圓比正圓難算多了。'],
+     hint:'比較 8 角分和第谷的觀測誤差。',evidence:'觀測誤差 2 角分＜模型差距 8 角分',explain:'資料的精度，決定了你有沒有資格說「模型錯了」。'},
+    {no:3,type:'tf',level:3,prompt:'在火星擬合畫板上，把離心率調成 0（正圓）時，偏差最小。',answer:false,
+     why:'e＝0 時偏差最大；把離心率調大到適當值，曲線才穿過所有觀測點。',hint:'回想你調整滑桿時，偏差數字怎麼變。',
+     evidence:'火星擬合畫板的偏差讀數',explain:'正圓套不進資料，橢圓才行——這就是克卜勒第一定律。'},
+    {no:4,type:'choice',level:1,prompt:'看清楚軌道模型：太陽的位置在——',options:['橢圓的其中一個焦點','橢圓的幾何中心','橢圓的邊上','軌道外面'],ans:0,
+     why:['正確。','灰色小點才是中心，太陽在它旁邊。','太陽不在軌道上。','太陽在軌道裡面。'],
+     hint:'灰點是中心，亮的是太陽。',evidence:'軌道模型：太陽與中心標記',explain:'太陽不在中心，在焦點——課本平面圖最容易讓人誤會的地方。'},
+    {no:5,type:'choice',level:2,prompt:'行星從遠日點走向近日點，它的速率會——',options:['越來越快','越來越慢','保持不變','先變快、再變慢'],ans:0,
+     why:['正確。','看速率條：靠近太陽時長條變長。','模型上速率明顯在變。','從遠日點到近日點是一路加快。'],
+     hint:'看面板上的速率條。',evidence:'面板速率條：近日點附近最長',explain:'越靠近太陽，跑得越快；在近日點最快。'},
+    {no:6,type:'tf',level:2,prompt:'行星在遠日點時，公轉速率最慢。',answer:true,why:'遠日點離太陽最遠，速率最慢。',
+     hint:'離太陽越遠，速率越……？',evidence:'面板速率條',explain:'近日點最快、遠日點最慢。'},
+    {no:7,type:'multi',level:3,prompt:'把離心率調大之後，下列哪些敘述正確？',
+     options:['軌道變得更扁','每一塊扇形的面積仍然相等','近日點與遠日點的速率差變大','扇形的面積變得不相等'],answers:[0,1,2],
+     whyWrong:'形狀變了，等面積的規律沒變；但近、遠日點離太陽的距離差更大，速率差也更大。',hint:'看面板的速率比 v1／v2 怎麼變。',
+     evidence:'面板：離心率與速率比',explain:'e 越大，r2／r1 越大，v1／v2 也越大——但相同時間掃過的面積永遠相等。'},
+    {no:8,type:'choice',level:2,prompt:'模型下方每 1.4 秒換一塊顏色的扇形，它們的面積——',options:['都相等','靠近太陽的比較大','靠近太陽的比較小','大小隨機'],ans:0,
+     why:['正確。','靠近太陽的扇形比較寬、比較短，面積仍然一樣。','遠離太陽的扇形比較長、比較窄，面積仍然一樣。','面積有規律，不是隨機的。'],
+     hint:'每一塊代表的時間都一樣。',evidence:'扇形色塊',explain:'相同時間、相同面積——克卜勒第二定律。'},
+    {no:9,type:'choice',level:3,prompt:'為什麼行星在近日點比較快？用第二定律解釋。',
+     options:['連線變短了——要在相同時間掃過相同面積，就得跑得更快','靠近太陽時被高溫推了一把','靠近太陽時阻力變小','純屬巧合，每顆行星不一樣'],ans:0,
+     why:['正確。','溫度不會推動行星。','太空中幾乎沒有阻力。','所有行星都如此，不是巧合。'],
+     hint:'扇形面積大約是 ½ × 連線長 × 走過的弧長。',evidence:'扇形：短而寬 vs 長而窄',explain:'連線短，弧長就得長；同樣時間走更長的弧，就是更快。'},
+    {no:10,type:'fill',level:3,prompt:'某彗星在近日點距太陽 r1＝1 AU、速率 v1＝40 km/s；遠日點距太陽 r2＝4 AU。遠日點速率 v2＝？',unit:'km/s',num:10,tol:0.2,
+     whyWrong:'用 r1·v1＝r2·v2：1×40＝4×v2。注意是一次方的反比。',hint:'1×40＝4×v2',evidence:'r1·v1＝r2·v2（近、遠日點）',explain:'距離變 4 倍，速率變 1/4。'},
+    {no:11,type:'choice',level:3,prompt:'哈雷彗星的近日距 r1≈0.6 AU，遠日距 r2≈35 AU。它的平均軌道半徑 R＝(r1＋r2)／2 約為？',
+     options:['約 17.8 AU','約 4.6 AU','約 17.2 AU','約 35.6 AU'],ans:0,
+     why:['正確。','4.6 是 √(r1×r2)——平均軌道半徑是相加除以 2。','17.2 是 (35−0.6)／2——要相加，不是相減。','35.6 只是 r1＋r2，還要除以 2。'],
+     hint:'(0.6＋35)÷2',evidence:'R＝(r1＋r2)／2（半長軸）',explain:'R≈17.8 AU，也就是橢圓的半長軸。'},
+    {no:12,type:'choice',level:4,prompt:'用 R≈17.8 AU 和第三定律 T²＝R³（年、AU），哈雷彗星的週期約為？',
+     options:['約 75 年','約 18 年','約 317 年','約 5640 年'],ans:0,
+     why:['正確：√(17.8³)≈75 年。','18 年是把 T 當成和 R 一樣。','317 是 R²——要用 T²＝R³。','5640 是 R³——別忘了開根號。'],
+     hint:'先算 17.8³，再開根號。',evidence:'哈雷彗星大約每 76 年回來一次（上次 1986 年）',explain:'第一間的第三定律，對彗星一樣成立。'},
+    {no:13,type:'choice',level:4,prompt:'地球每年一月初經過近日點。下列推論何者正確？',
+     options:['一月初地球的公轉速率，比七月初快','一月是北半球的夏天，因為離太陽最近','一月初地球的公轉速率最慢','地球軌道是正圓，所以速率不變'],ans:0,
+     why:['正確：近日點速率最快。','北半球一月是冬天——季節主要由地軸傾斜造成，不是距離。','近日點是最快，不是最慢。','地球軌道是離心率很小（約 0.017）的橢圓，速率仍有變化。'],
+     hint:'近日點的速率是最快還是最慢？',evidence:'地球近日點約在 1 月 3 日前後',explain:'規律可以用來推論真實世界——地球在北半球冬天跑得最快。'},
+    {no:14,type:'choice',level:4,prompt:'若行星的遠日距是近日距的 3 倍（r2＝3r1），近日點速率是遠日點速率的幾倍？',
+     options:['3 倍','1/3 倍','9 倍','一樣快'],ans:0,
+     why:['正確：v1／v2＝r2／r1＝3。','近日點比較近，應該比較快。','r1v1＝r2v2 是一次方的關係，不是平方。','回到模型看速率條：近、遠日點不一樣快。'],
+     hint:'r1·v1＝r2·v2',evidence:'r1·v1＝r2·v2',explain:'近日點速率是遠日點的 3 倍。'},
+    {no:15,type:'choice',level:4,prompt:'克卜勒說：「我算出了規律，但不知道是什麼在推它。」下列哪一個問題，是第二定律「無法」回答的？',
+     options:['行星為什麼會繞著太陽沿橢圓運動','行星在近日點比較快還是比較慢','相同時間內，連線掃過的面積有什麼關係','近日點與遠日點的速率比'],ans:0,
+     why:['正確——「為什麼」要等牛頓的萬有引力。','第二定律可以回答：近日點比較快。','這正是第二定律的內容。','可由 r1v1＝r2v2 求出。'],
+     hint:'哪一題問的是「原因」？',evidence:'克卜勒：「我不知道是什麼力在推它」',explain:'規律描述「怎麼動」，原因要到「牛頓的發射場」找。'}
+  ],
+  PIECES:[{text:'行星沿橢圓軌道繞太陽，',glyph:'橢'},{text:'太陽位於其中一個焦點；',glyph:'焦'},{text:'行星與太陽的連線',glyph:'線'},{text:'在相同的時間內',glyph:'t'},{text:'掃過相同的面積',glyph:'A'}],
+  DECOYS:['太陽位於橢圓的中心；','掃過相同的弧長'],
+  FINAL_TALK:[{who:'halley',text:'一百年後，我用同樣的規律預言了彗星回來的年份。'},
+    {who:'kepler',text:'你看見了：連線短，就跑得快；連線長，就走得慢。面積永遠相等。'},
+    {who:'kepler',text:'但我始終不知道是什麼在推它。下一道門後的那個人知道——他叫牛頓。'}],
+  RANKS:[[40,'橢圓廳首席計算師'],[30,'克卜勒的得力助手'],[0,'布拉格的見習學徒']]
+};
+window.AVPL_ROOM={
+  id:'G2', edition:'橢圓廳巡禮版', gateName:'橢圓廳 ELLIPSE', content:CT,
+  subtitle:'橢圓廳巡禮版：從火星的八角分出發，走過五站，拼回克卜勒的第二定律',
+  aiTopic:'本展間是「克卜勒的橢圓廳」：學生探究克卜勒第一、第二定律（橢圓軌道、太陽在焦點、等面積、近日點較快、r1v1＝r2v2）。',
+  theme:{accent:'#8fb8ff'},
+  initR:{fit:false,fitBest:99,fitTries:0,poe:null,peri:false,eChanges:0,eLog:[],sector:false,sectorTries:0},
+  build(A){
+    const {THREE,CX,addL,add,mat,labelSprite,V3,$}=A, R=()=>A.R;
+    /* 計算桌（站 1） */
+    addL(new THREE.Mesh(new THREE.BoxGeometry(2.2,0.9,1.2),mat(0x4a3a28)),-12.6,0.45,11);
+    (function(){const cv=document.createElement('canvas');cv.width=256;cv.height=160;const g=cv.getContext('2d');
+      g.fillStyle='#e8dcb8';g.fillRect(0,0,256,160);g.strokeStyle='#5a3c1c';g.lineWidth=2;g.beginPath();g.ellipse(128,80,90,60,0,0,Math.PI*2);g.stroke();
+      g.fillStyle='#5a3c1c';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.fillRect(128+Math.cos(a)*90-2,80+Math.sin(a)*60-2,4,4);}
+      const p=addL(new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)})),-12.6,0.92,11); p.rotation.x=-Math.PI/2;})();
+    A.addCollider(-12.6,11,1.3);
+    /* 軌道模型（中庭上空） */
+    const L2={a:4.6,e:0.5,nu:0,h:0,g:new THREE.Group(),line:null,planet:null,sun:null,sectors:[],secT:0,secColor:0,acc:[],periT:0};
+    L2.g.position.set(CX,3.2,0); A.scene.add(L2.g);
+    L2.sun=new THREE.Mesh(new THREE.SphereGeometry(0.42,18,14),new THREE.MeshBasicMaterial({color:0xffd27a})); L2.g.add(L2.sun);
+    L2.g.add(new THREE.PointLight(0xffd8a0,0.6,12));
+    const cm=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8),new THREE.MeshBasicMaterial({color:0x8a97b5})); L2.g.add(cm);
+    L2.planet=new THREE.Mesh(new THREE.SphereGeometry(0.24,14,12),new THREE.MeshBasicMaterial({color:0x8fb8ff})); L2.g.add(L2.planet);
+    const lblP=labelSprite('近日點',0,0,0,'#8ef0b0',1.5), lblA=labelSprite('遠日點',0,0,0,'#ffd27a',1.5), lblC=labelSprite('中心',CX,3.8,0,'#8a97b5',1.0);
+    const pedestal=addL(new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.4,3.0,10),mat(0x3a3428,{metalness:0.4})),0,1.5,0);
+    function rebuild(){
+      const a=L2.a,e=L2.e,c=a*e,b=a*Math.sqrt(1-e*e);
+      L2.sun.position.set(c,0,0);
+      if(L2.line) L2.g.remove(L2.line);
+      const pts=[]; for(let k=0;k<=128;k++){const nu=k/128*Math.PI*2, r=a*(1-e*e)/(1+e*Math.cos(nu)); pts.push(V3(c+r*Math.cos(nu),0,r*Math.sin(nu)));}
+      L2.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x8fb8ff,transparent:true,opacity:0.8})); L2.g.add(L2.line);
+      L2.h=2*Math.PI*a*b/14;
+      L2.sectors.forEach(s=>L2.g.remove(s)); L2.sectors=[]; L2.acc=[]; L2.secT=0;
+      lblP.position.set(CX+a,3.9,0); lblA.position.set(CX-a,3.9,0);
+      pedestal.position.x=CX+c;
+      const r1=a*(1-e), r2=a*(1+e);
+      $('r1V').textContent=(r1/a).toFixed(2)+'a'; $('r2V').textContent=(r2/a).toFixed(2)+'a'; $('vrV').textContent=(r2/r1).toFixed(2);
+    }
+    const pLocal=nu=>{const a=L2.a,e=L2.e,c=a*e,r=a*(1-e*e)/(1+e*Math.cos(nu));return V3(c+r*Math.cos(nu),0,r*Math.sin(nu));};
+    $('eSl').addEventListener('input',e=>{const nv=+e.target.value; $('eV').textContent=nv.toFixed(2);
+      if(Math.abs(nv-L2.e)>0.01){L2.e=nv; rebuild(); const r=R(); r.eChanges++; r.eLog.push(nv);
+        const rec=$('eRec'); if(r.eChanges===1) rec.textContent=''; const d=document.createElement('div');
+        d.textContent=`e＝${nv.toFixed(2)} → v1／v2＝${((1+nv)/(1-nv)).toFixed(2)}，扇形面積仍相等`; rec.appendChild(d); rec.scrollTop=1e4;
+        if(r.eChanges===2&&A.station()===3) setTimeout(()=>A.taskComplete('形狀變了，等面積的規律沒變'),1800);
+        A.save();}});
+    rebuild();
+    /* 等面積速率・橫幅看板（第 3 站上方）：與模型同步的離心率，8 塊等時扇形＋速率長條 */
+    const BW=1600, BH=480, bCv=document.createElement('canvas'); bCv.width=BW; bCv.height=BH;
+    const bTex=new THREE.CanvasTexture(bCv);
+    const BXc=10.6, BZc=11.2, BY=4.9, BWm=14.4, BHm=4.32;            // 第 3 站東側，面向站點
+    const banner=add(new THREE.Mesh(new THREE.PlaneGeometry(BWm,BHm),new THREE.MeshBasicMaterial({map:bTex,side:THREE.DoubleSide})),CX+BXc,BY,BZc);
+    banner.lookAt(CX+0,BY,6.4); A.BT.addBoard(banner);
+    { const nx=0-BXc, nz=6.4-BZc, L=Math.hypot(nx,nz), tx=-nz/L, tz=nx/L;
+      [-1,1].forEach(k=>{const px=BXc+tx*k*(BWm/2+0.2), pz=BZc+tz*k*(BWm/2+0.2);
+        addL(new THREE.Mesh(new THREE.BoxGeometry(0.28,BY+BHm/2+0.3,0.28),mat(0x2a3450,{metalness:0.4})),px,(BY+BHm/2+0.3)/2,pz); A.addCollider(px,pz,0.45);});
+      const top=addL(new THREE.Mesh(new THREE.BoxGeometry(BWm+0.6,0.2,0.3),mat(0xc9a24a,{metalness:0.6})),BXc,BY+BHm/2+0.12,BZc); top.lookAt(CX,BY+BHm/2+0.12,6.4);
+      const bot=addL(new THREE.Mesh(new THREE.BoxGeometry(BWm+0.6,0.2,0.3),mat(0xc9a24a,{metalness:0.6})),BXc,BY-BHm/2-0.12,BZc); bot.lookAt(CX,BY-BHm/2-0.12,6.4); }
+    function keplerE(M,e){let E=M;for(let i=0;i<12;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E;}
+    function drawBanner(){
+      const g=bCv.getContext('2d'), e=L2.e, N=8;
+      g.fillStyle='#0b1226'; g.fillRect(0,0,BW,BH);
+      g.strokeStyle='#c9a24a'; g.lineWidth=6; g.strokeRect(6,6,BW-12,BH-12);
+      g.fillStyle='#ffd27a'; g.font='700 40px "Noto Serif TC",serif'; g.textAlign='left'; g.fillText('克卜勒第二定律・等面積速率',34,58);
+      g.fillStyle='#cfd8ea'; g.font='24px "Noto Sans TC",sans-serif'; g.fillText('相同時間 Δt 內，行星與太陽的連線掃過相同的面積',36,96);
+      /* 左：橢圓與 8 塊等時扇形 */
+      const b_=Math.sqrt(1-e*e), ap=Math.min(330,165/b_), bp=ap*b_, cx=390, cy=290, fx=cx+ap*e;
+      const P=E=>[cx+ap*Math.cos(E), cy-bp*Math.sin(E)];
+      const Es=[]; for(let k=0;k<=N;k++) Es.push(keplerE(2*Math.PI*k/N,e));
+      for(let k=0;k<N;k++){
+        g.fillStyle=k%2?'rgba(143,184,255,.42)':'rgba(255,210,122,.42)'; g.beginPath(); g.moveTo(fx,cy);
+        for(let j=0;j<=24;j++){const [x,y]=P(Es[k]+(Es[k+1]-Es[k])*j/24); g.lineTo(x,y);} g.closePath(); g.fill();
+        const Em=(Es[k]+Es[k+1])/2, [mx,my]=P(Em); g.fillStyle='#ffffff'; g.font='700 20px sans-serif'; g.textAlign='center';
+        g.fillText('A'+(k+1),fx+(mx-fx)*0.62,cy+(my-cy)*0.62+7);
+      }
+      g.strokeStyle='#dfe8ff'; g.lineWidth=2; g.beginPath(); for(let j=0;j<=120;j++){const [x,y]=P(j/120*Math.PI*2); j?g.lineTo(x,y):g.moveTo(x,y);} g.stroke();
+      g.fillStyle='#ffd27a'; g.beginPath(); g.arc(fx,cy,11,0,Math.PI*2); g.fill();
+      g.fillStyle='#8a97b5'; g.beginPath(); g.arc(cx,cy,4,0,Math.PI*2); g.fill();
+      const nu=L2.nu, rr=(1-e*e)/(1+e*Math.cos(nu)); g.fillStyle='#8fb8ff'; g.beginPath(); g.arc(fx+ap*rr*Math.cos(nu),cy-ap*rr*Math.sin(nu),9,0,Math.PI*2); g.fill();
+      g.fillStyle='#8ef0b0'; g.font='20px sans-serif'; g.textAlign='center'; g.fillText('近日點',cx+ap,cy+30); g.fillStyle='#ffd27a'; g.fillText('遠日點',cx-ap,cy+30);
+      g.fillStyle='#8ea3c4'; g.textAlign='left'; g.font='18px sans-serif'; g.fillText('● 太陽在焦點　每一塊扇形＝行星走 Δt＝T/8 的時間',40,BH-26);
+      /* 右：面積相等 vs 速率不同 */
+      const x0=840, w=(BW-x0-60)/N, area=[], dist=[];
+      for(let k=0;k<N;k++){area.push(1); let L=0,[px,py]=P(Es[k]); for(let j=1;j<=30;j++){const [x,y]=P(Es[k]+(Es[k+1]-Es[k])*j/30); L+=Math.hypot(x-px,y-py); px=x; py=y;} dist.push(L);}
+      const dmax=Math.max(...dist);
+      g.font='700 24px "Noto Sans TC",sans-serif'; g.fillStyle='#ffd27a'; g.textAlign='left'; g.fillText('每一塊的面積',x0,142);
+      g.fillStyle='#8fb8ff'; g.fillText('同一段時間走的路程（＝速率）',x0,292);
+      for(let k=0;k<N;k++){const bx=x0+k*w+w*0.18, bw=w*0.64;
+        g.fillStyle=k%2?'#8fb8ff':'#ffd27a'; g.fillRect(bx,240-70,bw,70);
+        const h=dist[k]/dmax*120; g.fillStyle='#8fb8ff'; g.fillRect(bx,440-h,bw,h);
+        g.fillStyle='#cfd8ea'; g.font='18px sans-serif'; g.textAlign='center'; g.fillText('A'+(k+1),bx+bw/2,262);
+        g.fillText((dist[k]/dmax).toFixed(2),bx+bw/2,434-h);}
+      g.fillStyle='#8ef0b0'; g.font='700 22px "Noto Sans TC",sans-serif'; g.textAlign='left';
+      g.fillText(`e＝${e.toFixed(2)}　近日點速率 ÷ 遠日點速率＝(1＋e)／(1－e)＝${((1+e)/(1-e)).toFixed(2)}`,x0,BH-26);
+      bTex.needsUpdate=true;
+    }
+    drawBanner(); let bannerT=0;
+    /* 哈雷的書桌（站 4） */
+    addL(new THREE.Mesh(new THREE.BoxGeometry(2.0,0.9,1.1),mat(0x3a4a3a)),14.5,0.45,-5.6);
+    const comet=new THREE.Group(); comet.add(new THREE.Mesh(new THREE.SphereGeometry(0.25,14,10),new THREE.MeshBasicMaterial({color:0xdff8ff})));
+    const tail=new THREE.Mesh(new THREE.ConeGeometry(0.35,2.4,14,1,true),new THREE.MeshBasicMaterial({color:0x8ef0ff,transparent:true,opacity:0.35,side:THREE.DoubleSide}));
+    tail.rotation.z=-Math.PI/2; tail.position.x=1.25; comet.add(tail); comet.position.set(CX+14.5,2.6,-5.6); A.scene.add(comet);
+    labelSprite('哈雷的書桌',CX+14.5,3.6,-5.6,'#8ef0b0',2.4); A.addCollider(14.5,-5.6,1.2);
+    /* 黎明書房（站 5） */
+    addL(new THREE.Mesh(new THREE.BoxGeometry(4,3.4,3),mat(0x3b3428)),9,1.7,-20);
+    addL(new THREE.Mesh(new THREE.ConeGeometry(3.0,2,4),mat(0x5a3a2a)),9,4.4,-20).rotation.y=Math.PI/4;
+    addL(new THREE.Mesh(new THREE.BoxGeometry(0.9,1.2,0.6),mat(0x5a4632)),3.5,0.6,-20.4);
+    labelSprite('《世界的和諧》1619',CX+3.5,2.2,-20.4,'#ffd8a0',2.6); A.addCollider(9,-20,2.8); A.addCollider(3.5,-20.4,1.0);
 
-/* ================= 基礎 ================= */
-const canvas=document.getElementById('scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x05070f);
-scene.fog=new THREE.FogExp2(0x05070f,0.014);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.1,320); window.__BT_cam=camera;
-camera.rotation.order='YXZ';
-scene.add(new THREE.AmbientLight(0x99aacc,0.65));
-const dl=new THREE.DirectionalLight(0xcfe0ff,0.45); dl.position.set(20,40,10); scene.add(dl);
-const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
-
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,600),new THREE.MeshStandardMaterial({color:0x0a0f1e,roughness:1}));
-ground.rotation.x=-Math.PI/2; ground.position.x=400; scene.add(ground);
-(function stars(){
-  const n=1600,pos=new Float32Array(n*3);
-  for(let i=0;i<n;i++){const th=Math.random()*Math.PI*2,ph=Math.acos(Math.random()*0.95),r=250;
-    pos[i*3]=400+r*Math.sin(ph)*Math.cos(th); pos[i*3+1]=r*Math.cos(ph)+4; pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x9fb4dd,size:0.55})));
+    /* 小遊戲 1：火星擬合 */
+    function openFit(){
+      const ET=0.35, a=118, N=12, obs=[];
+      for(let i=0;i<N;i++){const nu=i/N*Math.PI*2+0.13, r=a*(1-ET*ET)/(1+ET*Math.cos(nu)); obs.push({nu,r:r+(Math.sin(i*7.1)*0.9)});}
+      A.openModal(`<h2>火星的八角分・擬合軌道</h2><div class="sub">十二個觀測點（扁度放大示意）・太陽固定在焦點</div>
+        <canvas id="fitCv" class="game" width="560" height="320"></canvas>
+        <div class="grow"><span>離心率 e</span><input type="range" id="fitE" min="0" max="0.6" step="0.01" value="0" data-bt-skip><b id="fitEV">0.00</b></div>
+        <div class="readout" id="fitOut"></div><div id="fitFb" class="qfb"></div>
+        <div class="foot"><button id="fitLeave" class="ghost">先離開</button><button id="fitOk">就是這條曲線</button></div>`,'game');
+      A.BT.modalAs('EX','火星擬合');
+      const cv=$('fitCv'), g=cv.getContext('2d'), fx=330, fy=160; let e=0;
+      const err=e=>Math.max(...obs.map(o=>Math.abs(o.r-a*(1-e*e)/(1+e*Math.cos(o.nu)))))*0.75;
+      const draw=()=>{g.fillStyle='#070b18';g.fillRect(0,0,560,320);
+        g.strokeStyle='#8fb8ff';g.lineWidth=2;g.beginPath();
+        for(let k=0;k<=200;k++){const nu=k/200*Math.PI*2,r=a*(1-e*e)/(1+e*Math.cos(nu));const x=fx+r*Math.cos(nu),y=fy-r*Math.sin(nu);k?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+        g.fillStyle='#ffd27a';g.beginPath();g.arc(fx,fy,7,0,Math.PI*2);g.fill();
+        obs.forEach(o=>{g.fillStyle='#ff9a7a';g.beginPath();g.arc(fx+o.r*Math.cos(o.nu),fy-o.r*Math.sin(o.nu),4,0,Math.PI*2);g.fill();});
+        g.fillStyle='#8ea3c4';g.font='14px sans-serif';g.fillText('●太陽（焦點）　●火星觀測位置　—模型軌道',12,20);
+        const E=err(e); $('fitOut').innerHTML=`最大偏差：<b style="color:${E<2?'var(--ok)':'var(--warn)'}">${E.toFixed(1)} 角分</b>（第谷的觀測誤差約 2 角分）`;};
+      $('fitE').oninput=ev=>{e=+ev.target.value;$('fitEV').textContent=e.toFixed(2);draw();};
+      $('fitLeave').onclick=A.closeModal;
+      $('fitOk').onclick=()=>{const r=R(), E=err(e); r.fitTries++; r.fitBest=Math.min(r.fitBest,E);
+        A.BT.emit('EX','fit','e='+e.toFixed(2)+' err='+E.toFixed(1),true);
+        const fb=$('fitFb');
+        if(E<2){r.fit=true;A.save();A.closeModal();A.taskComplete(`e≈${e.toFixed(2)} 的橢圓穿過了所有觀測點`);}
+        else{A.sfx('bad');fb.className='qfb bad';fb.textContent=e<0.05?`正圓的偏差有 ${E.toFixed(1)} 角分——比第谷的觀測誤差大太多了。把圓壓扁一點。`:`還差一點：偏差 ${E.toFixed(1)} 角分，要小於 2。`;A.save();}};
+      draw();
+    }
+    /* POE（站 2） */
+    function openPOE(){
+      if(R().poe){A.toast('預測已記下——面向模型，看行星經過太陽附近');return;}
+      A.openModal(`<h2>先預測：靠近太陽時會怎樣？</h2><div class="sub">POE・預測—觀察—解釋</div>
+        <p>行星從<b>遠日點</b>（離太陽最遠）走到<b>近日點</b>（最近），它的速率會——</p>
+        <div class="opts" style="flex-direction:column"><button data-a="變快">變快</button><button data-a="變慢">變慢</button><button data-a="不變">不變</button><button data-a="先變快再變慢">先變快、再變慢</button></div>`);
+      A.md().querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{R().poe=b.dataset.a;A.save();A.closeModal();
+        A.toast('預測記下了。面向上空的模型——特別注意它經過太陽附近的那一段',true);
+        if(b.dataset.a!=='變快') A.aiPush('bot','（AI 老師）你預測「'+b.dataset.a+'」。盯著行星經過近日點的那一小段，再回來告訴我你看到了什麼。');});
+    }
+    /* 小遊戲 2：等面積扇形 */
+    function openSector(){
+      const e=0.6, a=150, sweep1=1.0; // 近日點扇形：ν∈[-0.5,0.5]
+      const rr=nu=>a*(1-e*e)/(1+e*Math.cos(nu));
+      const area=(n0,n1)=>{let s=0,n=200;for(let k=0;k<n;k++){const nu=n0+(k+0.5)*(n1-n0)/n;s+=0.5*rr(nu)**2*(n1-n0)/n;}return s;};
+      const A1=area(-sweep1/2,sweep1/2);
+      A.openModal(`<h2>哈雷的畫板・等面積</h2><div class="sub">彗星軌道（e＝0.6）・同一段時間</div>
+        <canvas id="secCv" class="game" width="560" height="300"></canvas>
+        <div class="grow"><span>遠日點扇形角度</span><input type="range" id="secA" min="1" max="30" step="0.1" value="20" data-bt-skip><b id="secAV">20°</b></div>
+        <div class="readout" id="secOut"></div><div id="secFb" class="qfb"></div>
+        <div class="foot"><button id="secLeave" class="ghost">先離開</button><button id="secOk">面積相等了</button></div>`,'game');
+      A.BT.modalAs('EX','等面積扇形');
+      const cv=$("secCv"), g=cv.getContext("2d"), sc=0.92, fx=345, fy=158; let deg=20;
+      const P=nu=>[fx+rr(nu)*Math.cos(nu)*sc, fy-rr(nu)*Math.sin(nu)*sc];
+      const fan=(n0,n1,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(fx,fy);for(let k=0;k<=60;k++){const [x,y]=P(n0+(n1-n0)*k/60);g.lineTo(x,y);}g.closePath();g.fill();};
+      const draw=()=>{g.fillStyle='#070b18';g.fillRect(0,0,560,300);
+        const h=deg*Math.PI/180;
+        fan(-sweep1/2,sweep1/2,'rgba(255,210,122,.55)'); fan(Math.PI-h/2,Math.PI+h/2,'rgba(143,184,255,.55)');
+        g.strokeStyle='#cfd8ea';g.lineWidth=1.5;g.beginPath();for(let k=0;k<=200;k++){const [x,y]=P(k/200*Math.PI*2);k?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+        g.fillStyle='#ffd27a';g.beginPath();g.arc(fx,fy,6,0,Math.PI*2);g.fill();
+        const A2=area(Math.PI-h/2,Math.PI+h/2), ratio=A2/A1;
+        g.fillStyle='#8ea3c4';g.font='14px sans-serif';g.fillText('金色：近日點附近的扇形（已畫好）　藍色：遠日點附近的扇形（你調整）',10,20);
+        $('secOut').innerHTML=`近日點扇形角度 ${(sweep1*180/Math.PI).toFixed(0)}°・面積 1.00　|　遠日點扇形面積 <b style="color:${Math.abs(ratio-1)<0.05?'var(--ok)':'var(--warn)'}">${ratio.toFixed(2)}</b>`;
+        return ratio;};
+      $('secA').oninput=ev=>{deg=+ev.target.value;$('secAV').textContent=deg+'°';draw();};
+      $('secLeave').onclick=A.closeModal;
+      $('secOk').onclick=()=>{const r=R(), ratio=draw(); r.sectorTries++; A.BT.emit('EX','sector','deg='+deg,true);
+        if(Math.abs(ratio-1)<0.05){r.sector=true;r.sectorDeg=deg;A.save();A.closeModal();
+          A.taskComplete(`遠日點只要約 ${deg}° 就掃出相同面積（近日點約 57°）`);}
+        else{A.sfx('bad');const fb=$('secFb');fb.className='qfb bad';fb.textContent=ratio>1?'藍色扇形太大了：遠日點的連線很長，角度要小一些。':'藍色扇形太小了，角度再大一點。';A.save();}};
+      draw();
+    }
+    let lastBar='';
+    return {
+      panels:['p2'], panel:()=>A.station()>=2?'p2':null,
+      tasks:{
+        fit:{done:()=>R().fit,label:'操作：擬合火星的軌道',act:openFit,what:()=>'讓曲線穿過觀測點'},
+        peri:{done:()=>!!(R().poe&&R().peri),label:()=>R().poe?'閱讀：觀察提示':'回答：先預測速率',act:openPOE,what:()=>R().poe?'面向模型，看行星經過近日點':'先做預測'},
+        ecc:{done:()=>R().eChanges>=2,label:'閱讀：等面積說明',act:()=>A.toast('用右側面板的滑桿改變離心率兩次'),what:()=>`改變離心率 ${Math.min(2,R().eChanges)}／2`},
+        sector:{done:()=>R().sector,label:'操作：哈雷的等面積畫板',act:openSector,what:()=>'畫出等面積的扇形'}
+      },
+      update(dt,t,rdt){
+        const r=L2.a*(1-L2.e*L2.e)/(1+L2.e*Math.cos(L2.nu));
+        L2.nu=(L2.nu+L2.h/(r*r)*dt)%(Math.PI*2);
+        const p=pLocal(L2.nu); L2.planet.position.copy(p);
+        if(A.inMain()){
+          const v=L2.h/r, bars=Math.max(1,Math.min(10,Math.round(v*2.2))), s='▮'.repeat(bars);
+          if(s!==lastBar){lastBar=s;$('vBar').textContent=s;$('rNow').textContent=(r/L2.a).toFixed(2)+'a';}
+          L2.acc.push(p.clone()); L2.secT+=dt;
+          if(L2.secT>1.4&&L2.acc.length>3){L2.secT=0; const f=V3(L2.a*L2.e,0,0), vs=[];
+            for(let i=0;i<L2.acc.length-1;i++) vs.push(f.x,0.01,f.z,L2.acc[i].x,0.01,L2.acc[i].z,L2.acc[i+1].x,0.01,L2.acc[i+1].z);
+            const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(vs),3));
+            const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:L2.secColor%2?0x8fb8ff:0xffd27a,transparent:true,opacity:0.28,side:THREE.DoubleSide}));
+            L2.g.add(m); L2.sectors.push(m); L2.secColor++; if(L2.sectors.length>10){L2.g.remove(L2.sectors.shift());}
+            L2.acc=[L2.acc[L2.acc.length-1]];}
+          const R_=R(), cam=A.camera;
+          if(A.started()&&A.station()===2&&R_.poe&&!R_.peri&&!A.uiOpen()){
+            const dx=CX-cam.position.x, dy=3.2-1.7, dz=-cam.position.z, d=Math.hypot(dx,dy,dz);
+            const fx=-Math.sin(cam.rotation.y)*Math.cos(cam.rotation.x), fy=Math.sin(cam.rotation.x), fz=-Math.cos(cam.rotation.y)*Math.cos(cam.rotation.x);
+            const nuN=((L2.nu%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+            if(d<18&&(fx*dx+fy*dy+fz*dz)/d>0.6&&(nuN<0.5||nuN>Math.PI*2-0.5)){L2.periT+=rdt;
+              if(L2.periT>0.3){R_.peri=true;A.taskComplete('你看到了——它在近日點衝得最快');A.aiPush('bot','（克卜勒）你注意到它剛剛加速了嗎？你覺得，是什麼推了它一把？');}}
+            else L2.periT=0;
+          }
+        }
+        comet.rotation.y=Math.sin(t*0.4)*0.3;
+        bannerT+=dt; if(bannerT>0.15&&A.inMain()){bannerT=0;drawBanner();}
+      },
+      l4Lines:()=>{const r=R();return [
+        `火星擬合：嘗試 ${r.fitTries} 次，最佳偏差 ${r.fitBest<99?r.fitBest.toFixed(1):'—'} 角分`,
+        `POE 預測：「${r.poe||'未答'}」${r.poe==='變快'?'（正確）':r.poe?'（觀察後修正為：變快）':''}`,
+        `離心率調整 ${r.eChanges} 次：${r.eLog.slice(-4).map(x=>x.toFixed(2)).join('、')||'—'}`,
+        `等面積畫板：嘗試 ${r.sectorTries} 次${r.sector?`，遠日點約 ${r.sectorDeg}°`:''}`,
+        '','八角分的誤差，換來了橢圓。'];},
+      certStats:()=>`擬合 ${R().fitTries} 次　離心率調整 ${R().eChanges} 次`,
+      brief:()=>{const r=R();return `火星擬合${r.fit?'完成':'未完成'}；POE 預測：${r.poe||'未答'}；近日點觀察：${r.peri}；離心率調整 ${r.eChanges} 次；等面積畫板${r.sector?'完成':'未完成'}。`;},
+      debug:n=>{const r=R();if(n==='fit')r.fit=true;if(n==='peri'){r.poe='變快';r.peri=true;}if(n==='ecc')r.eChanges=2;if(n==='sector')r.sector=true;A.save();}
+    };
+  }
+};
 })();
 
-/* 共用 */
+</script>
+<script>
+(function(){
+'use strict';
+/* ====================================================================
+   AVPL 九間展間・旅程引擎（v2）
+   設計借鏡〈蓮境尋心〉：三幕氛圍｜發光路徑＋羅盤＋自動前往｜RPG 對話｜
+   每站：任務 → 三道分層提問（三顆心、逐選項解析）→ 定律碎片 → 石碑拼組 → 證書
+   行為編碼沿用 BT（RD/EX/AI/NV/OB/RF/ID），與原版展間、大廳、LSA 相容。
+   各展間的內容與操作由 window.AVPL_ROOM 提供（見 room-*.js）。
+   ==================================================================== */
+const C=window.BTCore, ROOM=window.AVPL_ROOM, CT=ROOM.content;
+const $=id=>document.getElementById(id);
+const esc=C.esc;
+const TEACHER=/[?&]teacher=1/.test(location.search);
+const LEVEL=C.ROOM_MAP[ROOM.id].level, MAIN=LEVEL;
+if(!window.THREE){
+  const n=document.querySelector('.intro-note');
+  if(n) n.insertAdjacentHTML('afterbegin','<b style="color:#ff9a7a">3D 引擎載入失敗（請確認網路可連到 cdnjs.cloudflare.com），請重新整理。</b><br>');
+  return;
+}
+(function(){const h=document.querySelector('.intro-card h2');if(h)h.textContent=ROOM.subtitle;
+  document.title=document.title.replace('｜',`（${ROOM.edition}）｜`);
+  const e=document.querySelector('.intro-card .eyebrow'); if(e) e.textContent+=`｜${ROOM.edition}`;})();
+const TH=Object.assign({hedge:0x1d3324,plaza:0x2a2f3a,ring:0x8a7440,stoneLit:0xe8c46a,stoneDone:0x5f7fae,stoneOff:0x1d2536,accent:'#ffd27a',hills:0x0b1018},ROOM.theme||{});
+
+/* ================= 設定／存檔 ================= */
+function rs(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function ws(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+const SET_KEY='avpl-v2-settings', SAVE_KEY=`avpl-${ROOM.id.toLowerCase()}v2-save-v1`;
+const settings=Object.assign({sound:true,volume:0.35,quality:'std',calm:matchMedia('(prefers-reduced-motion: reduce)').matches},rs(SET_KEY,{}));
+const fresh=()=>({v:1,sid:'',station:0,cleared:[],qIndex:0,hp:3,answers:{},pieces:{},tasks:{},
+  assembled:false,asmTries:0,hints:0,seen:[],certAt:null,r:JSON.parse(JSON.stringify(ROOM.initR||{}))});
+let G=fresh();
+function sid(){const s=C.getStudent()||{};return s.id||'';}
+function save(){G.sid=sid();const all=rs(SAVE_KEY,{});all[G.sid||'_']=G;ws(SAVE_KEY,all);}
+function loadSaved(){const all=rs(SAVE_KEY,{});const g=all[sid()||'_'];if(!g||g.v!==1)return null;
+  const f=fresh(); const out=Object.assign(f,g); out.r=Object.assign(f.r,g.r||{}); return out;}
+
+/* ================= 音效 ================= */
+let AC=null;
+function sfx(kind){
+  if(!settings.sound) return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const seq={good:[[660,.09],[880,.14]],bad:[[220,.18]],collect:[[784,.07],[988,.07],[1319,.16]],win:[[523,.12],[659,.12],[784,.12],[1047,.3]],tick:[[1200,.03]]}[kind]||[];
+    let t=AC.currentTime;
+    seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='bad'?'sawtooth':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25*settings.volume+0.0001,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+0.02);t+=d*0.9;});
+  }catch(e){}
+}
+
+/* ================= 基礎場景 ================= */
+const canvas=$('scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+const PR={high:2,std:1.25,low:0.85};
+function applyQuality(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,PR[settings.quality]||1.25));renderer.setSize(innerWidth,innerHeight);}
+applyQuality();
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x05070f);
+scene.fog=new THREE.FogExp2(0x070b18,0.011);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,700); window.__BT_cam=camera;
+camera.rotation.order='YXZ';
+const hemi=new THREE.HemisphereLight(0x8fb0ff,0x0a0f1e,0.55); scene.add(hemi);
+scene.add(new THREE.AmbientLight(0x667799,0.3));
+const sunL=new THREE.DirectionalLight(0xcfe0ff,0.4); sunL.position.set(240,40,30); sunL.target.position.set(200,0,0); scene.add(sunL,sunL.target);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const CX=200; // 展區中心 x
+const mat=(color,o)=>new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.85},o||{}));
+function add(m,x,y,z){m.position.set(x,y,z);scene.add(m);return m;}
+function addL(m,lx,y,lz){return add(m,CX+lx,y,lz);}
+
 function labelSprite(text,x,y,z,color,scaleW){
   const cv=document.createElement('canvas');
-  cv.width=64*text.length+80; cv.height=150;
+  cv.width=64*[...text].length+80; cv.height=150;
   const g=cv.getContext('2d');
   g.font='700 84px "Noto Serif TC","PMingLiU",serif';
   g.textAlign='center'; g.fillStyle=color; g.shadowColor=color; g.shadowBlur=24;
   g.fillText(text,cv.width/2,105);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:0.92}));
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:0.92,depthWrite:false}));
   sp.scale.set(scaleW,scaleW*cv.height/cv.width,1);
   sp.position.set(x,y,z); scene.add(sp); return sp;
+}
+function wrap(g,text,maxW){
+  const out=[];
+  String(text).split('\n').forEach(par=>{let line='';for(const ch of par){const t=line+ch;if(g.measureText(t).width>maxW&&line){out.push(line);line=ch;}else line=t;}out.push(line);});
+  return out;
+}
+function boardTex(title,blocks,accent,w,h){
+  const W=w||640,H=h||480, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const g=cv.getContext('2d');
+  g.fillStyle='#0d1526'; g.fillRect(0,0,W,H);
+  g.strokeStyle=accent||'#3a6ea8'; g.lineWidth=4; g.strokeRect(12,12,W-24,H-24);
+  g.fillStyle=accent||'#8fb8ff'; g.font='700 40px "Noto Serif TC",serif'; g.fillText(title,38,72);
+  let y=118;
+  blocks.forEach(b=>{
+    if(!b){y+=14;return;}
+    const size=b.size||24; g.font=`${b.bold?'700 ':''}${size}px "Noto Sans TC",sans-serif`; g.fillStyle=b.c||'#dfe8f2';
+    wrap(g,b.t,W-76).forEach(ln=>{ if(y<H-24){g.fillText(ln,38,y);} y+=size*1.5; });
+    y+=6;
+  });
+  return new THREE.CanvasTexture(cv);
 }
 function makeBoardTexture(title,lines,accent,wide){
   const W=wide?760:560, H=wide?560:420;
@@ -921,660 +1427,524 @@ function makeBoardTexture(title,lines,accent,wide){
   lines.forEach((ln,i)=>g.fillText(ln,42,140+i*42));
   return new THREE.CanvasTexture(cv);
 }
-function board(tex,x,y,z,ry,w,h){
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(w||4.0,h||3.0),new THREE.MeshBasicMaterial({map:tex}));
-  m.position.set(x,y,z); m.rotation.y=ry; scene.add(m); return m;
+function board(tex,x,y,z,w,h,face){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w||3.6,h||2.7),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+  m.position.set(x,y,z);
+  if(Array.isArray(face)) m.lookAt(face[0],y,face[1]); else if(typeof face==='number') m.rotation.y=face;
+  scene.add(m); BT.addBoard(m); return m;
 }
+function standee(m){
+  const p=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.0,0.12),mat(0x3a3020));
+  p.position.set(m.position.x,0.5,m.position.z); scene.add(p);
+}
+/* 地上的說明板（local 座標＋面向點） */
+function infoBoard(title,lines,lx,lz,face,accent,y){
+  const b=board(makeBoardTexture(title,lines,accent||TH.accent,true),CX+lx,y||2.1,lz,3.4,2.5,[CX+face[0],face[1]]); standee(b); return b;
+}
+
+/* ================= 天空／地面（依幕變色） ================= */
+const skyU={top:{value:new THREE.Color(0x02040c)},bot:{value:new THREE.Color(0x0d1a36)}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(320,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 vP;void main(){float h=clamp(vP.y*1.8+0.12,0.0,1.0);gl_FragColor=vec4(mix(bot,top,h),1.0);}'}));
+sky.position.set(CX,0,0); scene.add(sky);
+const starMat=new THREE.PointsMaterial({color:0xdfe8ff,size:0.9,transparent:true,opacity:1,fog:false,depthWrite:false});
+const stars=(function(){
+  const n=1800,pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const th=Math.random()*Math.PI*2,ph=Math.acos(Math.random()*0.97),r=280;
+    pos[i*3]=CX+r*Math.sin(ph)*Math.cos(th); pos[i*3+1]=r*Math.cos(ph)+6; pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const p=new THREE.Points(g,starMat); scene.add(p); return p;
+})();
+const groundMat=mat(0x0f1712,{roughness:1});
+const ground=add(new THREE.Mesh(new THREE.CircleGeometry(140,64),groundMat),CX,0,0); ground.rotation.x=-Math.PI/2;
+const ground4=add(new THREE.Mesh(new THREE.PlaneGeometry(60,60),mat(0x0a0f1e,{roughness:1})),800,0,0); ground4.rotation.x=-Math.PI/2;
+(function hills(){
+  const m=mat(TH.hills,{roughness:1});
+  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+Math.random()*0.2,r=95+Math.random()*30,h=8+Math.random()*16;
+    const c=new THREE.Mesh(new THREE.ConeGeometry(14+Math.random()*12,h,7),m); add(c,CX+Math.cos(a)*r,h/2-1,Math.sin(a)*r);}
+})();
+(function hedge(){
+  const n=110, g=new THREE.BoxGeometry(1.9,1.1,0.9), im=new THREE.InstancedMesh(g,mat(TH.hedge),n), d=new THREE.Object3D();
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2; d.position.set(CX+Math.cos(a)*30.2,0.55,Math.sin(a)*30.2); d.rotation.y=-a+Math.PI/2; d.updateMatrix(); im.setMatrixAt(i,d.matrix);}
+  scene.add(im);
+})();
+const plaza=add(new THREE.Mesh(new THREE.CircleGeometry(8.5,48),mat(TH.plaza,{roughness:0.95})),CX,0.02,0); plaza.rotation.x=-Math.PI/2;
+const plazaRing=add(new THREE.Mesh(new THREE.RingGeometry(8.3,8.6,64),new THREE.MeshBasicMaterial({color:TH.ring})),CX,0.03,0); plazaRing.rotation.x=-Math.PI/2;
+
+/* ================= 人物 ================= */
+function makeNPC(o){
+  const g=new THREE.Group();
+  const robe=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.55,1.35,14),mat(o.robe)); robe.position.y=0.68;
+  const chest=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.28,0.4,14),mat(o.robe)); chest.position.y=1.52;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.22,16,12),mat(o.skin||0xd8bfa4,{roughness:0.7})); head.position.y=1.98;
+  g.add(robe,chest,head);
+  if(o.ruff){const r=new THREE.Mesh(new THREE.TorusGeometry(0.25,0.08,8,20),mat(0xf2ede0)); r.rotation.x=Math.PI/2; r.position.y=1.76; g.add(r);}
+  if(o.collar){const r=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.27,0.16,14),mat(o.collar)); r.position.y=1.76; g.add(r);}
+  if(o.beard){const beard=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.24,8),mat(o.beard)); beard.position.set(0,1.76,0.13); beard.rotation.x=Math.PI; g.add(beard);}
+  /* 五官與頭髮：眼睛、眉毛、鼻子、嘴巴（正面朝 +z） */
+  const hairC=o.hair||o.beard||0x3a2a20, skin=o.skin||0xd8bfa4;
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(0.238,18,10,0,Math.PI*2,0,Math.PI/2),mat(hairC)); cap.position.y=2.0; cap.rotation.x=-0.32; g.add(cap);
+  const back=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,10),mat(hairC)); back.scale.set(1.05,1.05,0.75); back.position.set(0,1.95,-0.07); g.add(back);
+  if(o.longHair){const lh=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.42,0.12),mat(hairC)); lh.position.set(0,1.72,-0.15); g.add(lh);}
+  const white=mat(0xffffff,{roughness:0.3}), dark=mat(0x1a1410,{roughness:0.3});
+  [-1,1].forEach(sx=>{
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.038,12,10),white); eye.position.set(sx*0.075,1.99,0.182); g.add(eye);
+    const pup=new THREE.Mesh(new THREE.SphereGeometry(0.021,10,8),dark); pup.position.set(sx*0.075,1.99,0.216); g.add(pup);
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.014,0.016),mat(hairC)); brow.position.set(sx*0.075,2.045,0.2); brow.rotation.z=-sx*0.12; g.add(brow);
+  });
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(0.026,0.075,10),mat(new THREE.Color(skin).multiplyScalar(0.88).getHex())); nose.position.set(0,1.95,0.228); nose.rotation.x=Math.PI/2; g.add(nose);
+  const mouth=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.011,6,14,Math.PI),mat(0x9a3a3a)); mouth.position.set(0,1.915,0.2); mouth.rotation.z=Math.PI; g.add(mouth);
+  if(o.hat){const h=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.24,0.18,14),mat(o.hat)); h.position.y=2.18; g.add(h);}
+  if(o.glasses){const gl=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.01,6,16),mat(0x222222)); gl.position.set(0.075,1.99,0.222); const g2=gl.clone(); g2.position.x=-0.075; g.add(gl,g2);}
+  const sash=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.035,6,20),mat(o.trim||0xc9a24a,{metalness:0.4})); sash.rotation.x=Math.PI/2; sash.position.y=1.32; g.add(sash);
+  scene.add(g); return g;
+}
+const PEOPLE=CT.PEOPLE;
+const npcObjs={};
+const HOST=CT.HOST;
+function shortName(who){return (PEOPLE[who]||{name:who}).name.split('・')[0];}
+npcObjs[HOST]={g:makeNPC(PEOPLE[HOST].look||{robe:0x3a2e52}),lbl:labelSprite(shortName(HOST),0,2.75,0,'#ffd27a',1.3)};
+(CT.NPCS||[]).forEach(n=>{const g=makeNPC(PEOPLE[n.who].look||{robe:0x1e2a40}); g.position.set(CX+n.at[0],0,n.at[1]);
+  npcObjs[n.who]={g,lbl:labelSprite(shortName(n.who),CX+n.at[0],2.75,n.at[1],PEOPLE[n.who].color||'#8fb8ff',1.4*Math.min(1.6,shortName(n.who).length/2+0.4)),at:n.at};});
+function placeHost(){const p=CT.HOST_AT[Math.min(G.station+(G.assembled?1:0),CT.HOST_AT.length-1)];const o=npcObjs[HOST];o.g.position.set(CX+p[0],0,p[1]);o.lbl.position.set(CX+p[0],2.75,p[1]);}
+
+/* ================= 路線（Journey） ================= */
+const ST=CT.STATIONS, Q=CT.Q, PIECES=CT.PIECES;
+const STOP=[[0,21.5],[-11,12],[-10.5,-2],[0,7.2],[12.8,-4],[5,-15.5]];
+const STELE_PT=[-6,-15.6], PORTAL_PT=[0,-22.3], SPAWN=[0,26.5];
+const VIA=[[[0,24]],[[-5,18.5]],[[-12.5,5]],[[-6,5.2]],[[6.5,7],[11.5,1.5]],[[11,-10.5]],[[-0.5,-17.4]],[[-3.5,-20.6]]];
+const GOALS=[...STOP,STELE_PT,PORTAL_PT];
+const SEG=GOALS.map((p,i)=>[...VIA[i],p]);
+const stones=(function(){
+  const pts=[]; let prev=SPAWN;
+  SEG.forEach((seg,si)=>{seg.forEach(p=>{const dx=p[0]-prev[0],dz=p[1]-prev[1],L=Math.hypot(dx,dz),n=Math.max(1,Math.floor(L/1.15));
+    for(let k=1;k<=n;k++)pts.push({x:prev[0]+dx*k/n,z:prev[1]+dz*k/n,seg:si}); prev=p;});});
+  const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.36,0.4,0.06,10),new THREE.MeshBasicMaterial({color:0xffffff}),pts.length), d=new THREE.Object3D();
+  pts.forEach((p,i)=>{d.position.set(CX+p.x,0.04,p.z); d.updateMatrix(); im.setMatrixAt(i,d.matrix); im.setColorAt(i,new THREE.Color(TH.stoneOff));});
+  scene.add(im); return {im,pts};
+})();
+const colLit=new THREE.Color(TH.stoneLit), colDone=new THREE.Color(TH.stoneDone), colOff=new THREE.Color(TH.stoneOff);
+function goalIndex(){ if(G.station<ST.length) return G.station; return G.assembled?7:6; }
+function paintPath(){
+  const gi=goalIndex();
+  stones.pts.forEach((p,i)=>stones.im.setColorAt(i,p.seg<gi?colDone:p.seg===gi?colLit:colOff));
+  stones.im.instanceColor.needsUpdate=true;
+}
+const marker=new THREE.Group();
+(function(){const o=new THREE.Mesh(new THREE.OctahedronGeometry(0.32),new THREE.MeshBasicMaterial({color:0xffd27a}));
+  const r=new THREE.Mesh(new THREE.RingGeometry(0.9,1.05,40),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.55,side:THREE.DoubleSide}));
+  r.rotation.x=-Math.PI/2; r.position.y=-2.75; marker.add(o,r); marker.userData={o,r}; scene.add(marker);})();
+
+/* ================= 站點展板 ================= */
+const stationBoards=[];
+function stationBoardTex(i){
+  const s=ST[i], cleared=G.cleared.includes(i);
+  const acc=CT.ACTS[s.act].accent||['#ffb07a','#8fb8ff','#ffd8a0'][s.act];
+  return boardTex(`${i}・${s.name}`,[{t:'｜'+s.label,c:'#8ea3c4',size:22},{t:s.text},null,{t:'觀察：'+s.observe,c:'#ffe3a6'},
+    cleared?{t:'重點：'+s.learn,c:'#8ef0b0',bold:true}:{t:'（完成本站後，這裡會出現重點）',c:'#55637f',size:20}],acc);
+}
+function refreshBoard(i){const b=stationBoards[i];if(!b)return;b.material.map.dispose();b.material.map=stationBoardTex(i);b.material.needsUpdate=true;}
+const BOARD_AT=ROOM.boardAt||[[3.6,19.4,0,24],[-14.6,9.2,-10,11],[-9.4,3.2,-5,-1],[-4.4,8.4,0,12],[17.6,-7.6,12,-3],[1.6,-15.4,5,-12]];
+ST.forEach((s,i)=>{
+  const [x,z,fx,fz]=BOARD_AT[i];
+  const b=board(stationBoardTex(i),CX+x,2.1,z,3.4,2.55,[CX+fx,fz]); standee(b); stationBoards[i]=b;
+  labelSprite(s.name,CX+STOP[i][0],4.5,STOP[i][1],'#ffd27a',2.2*Math.min(1.5,[...s.name].length/4));
+});
+/* 大門 */
+(function(){
+  const m=mat(0x3b3428,{roughness:0.9});
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.7,4.4,0.7),m),CX-2.5,2.2,20.4);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.7,4.4,0.7),m),CX+2.5,2.2,20.4);
+  add(new THREE.Mesh(new THREE.BoxGeometry(6,0.6,0.9),m),CX,4.55,20.4);
+  labelSprite(ROOM.gateName,CX,5.4,20.4,'#ffd27a',Math.min(5.2,1.0*[...ROOM.gateName].length*0.62));
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.1,1.2,0.1),mat(0x5a4a30)),CX+4.6,0.6,24.4);
+  labelSprite('回 AVPL 大廳',CX+4.6,1.6,24.4,'#8ea3c4',1.9);
+})();
+/* 石碑 */
+const stele={slots:[],face:null};
+(function(){
+  add(new THREE.Mesh(new THREE.BoxGeometry(2,3.1,0.5),mat(0x5a5a62,{roughness:0.95})),CX-6,1.55,-18.4);
+  add(new THREE.Mesh(new THREE.BoxGeometry(2.6,0.3,1),mat(0x4a4a52)),CX-6,0.15,-18.4);
+  PIECES.forEach((p,i)=>{const s=add(new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.06),new THREE.MeshBasicMaterial({color:0x2a2f3a})),CX-6.8+i*0.4,2.7,-18.12);stele.slots.push(s);});
+  labelSprite(CT.STELE_NAME||'定律石碑',CX-6,3.6,-18.4,'#ffd27a',2.2);
+})();
+function steleUpdate(){
+  stele.slots.forEach((s,i)=>s.material.color.set(Object.keys(G.pieces).length>i?0xffd27a:0x2a2f3a));
+  if(G.assembled&&!stele.face){
+    const cv=document.createElement('canvas');cv.width=400;cv.height=420;const g=cv.getContext('2d');
+    g.fillStyle='#5a5a62';g.fillRect(0,0,400,420);g.textAlign='center';g.fillStyle='#ffe3a6';g.shadowColor='#ffd27a';g.shadowBlur=18;
+    const big=CT.CERT.big, fs=Math.min(92,Math.floor(360/Math.max(3,[...big].length*0.62)));
+    g.font=`700 ${fs}px "Noto Serif TC",serif`;g.fillText(big,200,170);
+    g.shadowBlur=0;g.fillStyle='#f2ede0';g.font='26px "Noto Serif TC",serif';
+    wrap(g,CT.CERT.line,350).slice(0,4).forEach((l,i)=>g.fillText(l,200,250+i*42));
+    stele.face=add(new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)})),CX-6,1.3,-18.13);
+  }
+}
+/* 傳送門 */
+const portal=new THREE.Group();
+(function(){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.1,10,48),new THREE.MeshBasicMaterial({color:0x8ef0b0}));
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+  const gr=g.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'rgba(220,255,240,.95)');gr.addColorStop(.5,'rgba(120,230,190,.45)');gr.addColorStop(1,'rgba(40,120,110,0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.45,40),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,side:THREE.DoubleSide,depthWrite:false}));
+  portal.add(ring,disc); portal.userData.disc=disc; portal.position.set(CX,1.8,-24.6); scene.add(portal);
+  portal.userData.lbl=labelSprite('反思展區',CX,3.9,-24.6,'#8ef0b0',2.6);
+})();
+/* 碎片 */
+const pieceObj={};
+ST.forEach((s,i)=>{
+  if(s.piece==null) return;
+  const P=PIECES[s.piece], g=new THREE.Group();
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');
+  const gr=c.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,246,210,1)');gr.addColorStop(.45,'rgba(255,210,122,.85)');gr.addColorStop(1,'rgba(255,210,122,0)');
+  c.fillStyle=gr;c.fillRect(0,0,128,128);c.fillStyle='#3a2a08';c.font=`700 ${[...P.glyph].length>1?40:56}px "Noto Serif TC",serif`;c.textAlign='center';c.fillText(P.glyph,64,82);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false})); sp.scale.set(1.3,1.3,1);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.03,6,40),new THREE.MeshBasicMaterial({color:0xffd27a}));
+  g.add(sp,ring); g.userData.ring=ring; g.position.set(CX+STOP[i][0],1.7,STOP[i][1]-1.4); g.visible=false; scene.add(g); pieceObj[i]=g;
+});
+function piecesVisible(){Object.keys(pieceObj).forEach(i=>{i=+i;pieceObj[i].visible=G.cleared.includes(i)&&!G.pieces[i];});}
+const COLLIDERS=[{x:-6,z:-18.4,r:1.4}];
+
+/* ================= 反思展區 ================= */
 function room(cx,cz,size,wallColor){
   const h=4.6,s=size/2;
-  const mat=new THREE.MeshStandardMaterial({color:wallColor,roughness:0.95,side:THREE.DoubleSide});
+  const m=new THREE.MeshStandardMaterial({color:wallColor,roughness:0.95,side:THREE.DoubleSide});
   [[cx,h/2,cz-s,0],[cx,h/2,cz+s,0],[cx-s,h/2,cz,Math.PI/2],[cx+s,h/2,cz,Math.PI/2]].forEach(([x,y,z,ry])=>{
-    const w=new THREE.Mesh(new THREE.PlaneGeometry(size,h),mat); w.position.set(x,y,z); w.rotation.y=ry; scene.add(w);
-  });
+    const w=new THREE.Mesh(new THREE.PlaneGeometry(size,h),m); w.position.set(x,y,z); w.rotation.y=ry; scene.add(w);});
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshStandardMaterial({color:0x141c30,roughness:1}));
   fl.rotation.x=-Math.PI/2; fl.position.set(cx,0.02,cz); scene.add(fl);
 }
-
-/* ================= 狀態 ================= */
-const prog={l1:false,l2:false,l3:false};
-let zone=0, uiOpen=false;
-window.__BT_state=()=>({zone,uiOpen});
-const logs={
-  collected:[], expTries:0, pred:null,
-  poe:null, l2tasks:[false,false,false,false], calcTries:[], eChanges:0,
-  launches:[], escapes:0, crashes:0, orbits:[], fuel:100,
-  t3tasks:[false,false,false]
-};
-
-board=(o=>function(){const m=o.apply(this,arguments);BT.addBoard(m);return m;})(board);
-/* ================= 場景 0：入口大廳 ================= */
-(function buildHall(){
-  const fl=new THREE.Mesh(new THREE.CircleGeometry(17,48),new THREE.MeshStandardMaterial({color:0x101828,roughness:1}));
-  fl.rotation.x=-Math.PI/2; fl.position.y=0.03; scene.add(fl);
-  // 一顆行星緩慢劃過視野（弧線＋殘跡）
-  const pl=new THREE.Mesh(new THREE.SphereGeometry(0.28,14,12),new THREE.MeshBasicMaterial({color:0xffd27a}));
-  scene.add(pl); window.__hallPlanet=pl;
-  const trailPts=[]; for(let i=0;i<40;i++)trailPts.push(V3(0,0,0));
-  const trailG=new THREE.BufferGeometry().setFromPoints(trailPts);
-  const trail=new THREE.Line(trailG,new THREE.LineBasicMaterial({color:0x8fb8ff,transparent:true,opacity:0.5}));
-  scene.add(trail); window.__hallTrail={line:trail,pts:trailPts};
-  window.__doors={};
-  const mkDoor=(x,z,name,key,open)=>{
-    const frame=new THREE.Mesh(new THREE.BoxGeometry(3.2,4,0.4),new THREE.MeshStandardMaterial({color:0x2a3450,roughness:0.8}));
-    frame.position.set(x,2,z); scene.add(frame);
-    const port=new THREE.Mesh(new THREE.PlaneGeometry(2.5,3.3),
-      new THREE.MeshBasicMaterial({color:open?0x8fb8ff:0x2c3448,transparent:true,opacity:0.28,side:THREE.DoubleSide}));
-    port.position.set(x,1.85,z+(z<0?0.25:-0.25)); scene.add(port);
-    labelSprite(name,x,4.6,z,'#ffd27a',2.6);
-    window.__doors[key]=port;
-  };
-  mkDoor(-8,-14,'觀測','d1',true);
-  mkDoor( 0,-14,'規律','d2',false);
-  mkDoor( 8,-14,'原因','d3',false);
-  mkDoor( 0, 14,'反思','d4',false);
-})();
-
-/* ================= 場景 1：第谷的觀測台 (200,0) ================= */
-const PLANETS=[
-  {n:'水星',T:0.241,R:0.39},{n:'金星',T:0.615,R:0.72},{n:'地球',T:1.00,R:1.00},
-  {n:'火星',T:1.88,R:1.52},{n:'木星',T:11.8,R:5.20},{n:'土星',T:29.5,R:9.54}
-];
-const L1={cx:200,cz:0,p:0,q:0};
-(function buildL1(){
-  // 圓頂觀測台：圓形牆
-  const wall=new THREE.Mesh(new THREE.CylinderGeometry(11,11,4.8,40,1,true),
-    new THREE.MeshStandardMaterial({color:0x1a2236,roughness:0.95,side:THREE.DoubleSide}));
-  wall.position.set(200,2.4,0); scene.add(wall);
-  const fl=new THREE.Mesh(new THREE.CircleGeometry(11,40),new THREE.MeshStandardMaterial({color:0x141c30,roughness:1}));
-  fl.rotation.x=-Math.PI/2; fl.position.set(200,0.02,0); scene.add(fl);
-  // 六面行星資料板環繞
-  PLANETS.forEach((p,i)=>{
-    const a=(i/PLANETS.length)*Math.PI*2;
-    const x=200+Math.cos(a)*9.6, z=Math.sin(a)*9.6;
-    const tex=makeBoardTexture(p.n,[
-      `公轉週期 T ＝ ${p.T} 年`,
-      `平均軌道半徑 R ＝ ${p.R} AU`,
-      '','（走近按 E 抄錄進探究表）'],'#ffd27a');
-    const b=board(tex,x,2.3,z,Math.atan2(200-x,0-z)+Math.PI,3.2,2.4);
-    b.lookAt(200,2.3,0);
-  });
-  board(makeBoardTexture('第谷的手稿',[
-    '二十年，每一夜，肉眼與六分儀。',
-    '第谷留下了當時最精準的行星位置紀錄——',
-    '誤差不到 2 角分。',
-    '他自己沒能從中看出規律；',
-    '他的助手克卜勒，花了八年算出來。',
-    '','你手上的資料，就是他們的資料。'],'#8fb8ff'),200,2.4,-10.4,0,4.2,3.1);
-  // 六分儀
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.45,1.2,12),new THREE.MeshStandardMaterial({color:0x6a5230,roughness:0.5}));
-  base.position.set(203,0.6,4); scene.add(base);
-  const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,2.2,10),new THREE.MeshStandardMaterial({color:0x9a7a40,roughness:0.4}));
-  tube.position.set(203,1.7,4); tube.rotation.z=0.7; scene.add(tube);
-  // NPC 第谷
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.42,1.5,10),new THREE.MeshStandardMaterial({color:0x3a2e52,roughness:0.9}));
-  body.position.set(204.5,0.75,4.8);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.26,12,10),new THREE.MeshStandardMaterial({color:0xd8c0a8,roughness:0.8}));
-  head.position.set(204.5,1.75,4.8);
-  scene.add(body,head);
-  labelSprite('第谷',204.5,2.5,4.8,'#ffd27a',1.4);
-})();
-
-/* ================= 場景 2：克卜勒的橢圓廳 (400,0) ================= */
-const L2={a:4.5,e:0.5,nu:0,h:0,orbitG:null,orbitLine:null,planet:null,sun:null,
-          periMark:null,sectors:[],secPts:[],secT:0,secColor:0,periTimer:0,ready:false};
-(function buildL2(){
-  room(400,0,26,0x1a2030);
-  board(makeBoardTexture('克卜勒的八年',[
-    '火星的資料怎麼算都對不上正圓。',
-    '誤差只有 8 角分——比第谷的觀測誤差還大，',
-    '所以克卜勒不肯把它當成雜訊。',
-    '','為了 8 角分，他丟掉了兩千年的圓，',
-    '換成一個沒有人喜歡的形狀：橢圓。'],'#ffd27a'),400,2.3,-12.8,0,4.2,3.1);
-  const g=new THREE.Group();
-  g.position.set(400,5.2,-3); g.rotation.x=Math.PI/2;
-  scene.add(g); L2.orbitG=g;
-  // 太陽（焦點）、中心標記
-  L2.sun=new THREE.Mesh(new THREE.SphereGeometry(0.42,18,14),
-    new THREE.MeshBasicMaterial({color:0xffd27a}));
-  g.add(L2.sun);
-  const cm=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8),new THREE.MeshBasicMaterial({color:0x55637f}));
-  g.add(cm); L2.centerMark=cm;
-  L2.planet=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,12),new THREE.MeshBasicMaterial({color:0x8fb8ff}));
-  g.add(L2.planet);
-  L2.lblP=labelSprite('近日點 r1',404.5,6.0,-2.9,'#8ef0b0',1.9);
-  L2.lblA=labelSprite('遠日點 r2',395.5,6.0,-2.9,'#ffd27a',1.9);
-  // 計算台
-  const desk=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.9,1.0),new THREE.MeshStandardMaterial({color:0x4a3a28,roughness:0.85}));
-  desk.position.set(394.5,0.45,5); scene.add(desk);
-  labelSprite('克卜勒的計算台',394.5,2.2,5,'#ffd27a',2.4);
-  board(makeBoardTexture('近日點與遠日點',[
-    '近日距 r1：行星離太陽最近的距離',
-    '遠日距 r2：行星離太陽最遠的距離',
-    '',
-    '第二定律（等面積），在近日點與遠日點：',
-    '　　r1 · v1 ＝ r2 · v2',
-    '　（只在這兩點成立：速度垂直於連線）',
-    '',
-    '平均軌道半徑 R ＝ (r1 ＋ r2) ／ 2（半長軸）',
-    '第三定律 T²＝R³ 用的就是這個 R'],'#ffd27a',true),387.2,2.4,5,Math.PI/2,4.2,3.1);
-  rebuildOrbit();
-  L2.ready=true;
-})();
-function rebuildOrbit(){
-  const g=L2.orbitG,a=L2.a,e=L2.e;
-  const c=a*e, b=a*Math.sqrt(1-e*e);
-  L2.sun.position.set(c,0,0);
-  // 軌道線（以焦點方程繪製）
-  if(L2.orbitLine) g.remove(L2.orbitLine);
-  const pts=[];
-  for(let k=0;k<=128;k++){
-    const nu=k/128*Math.PI*2;
-    const r=a*(1-e*e)/(1+e*Math.cos(nu));
-    pts.push(V3(c+r*Math.cos(nu),0,r*Math.sin(nu)));
-  }
-  L2.orbitLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-    new THREE.LineBasicMaterial({color:0x8fb8ff,transparent:true,opacity:0.7}));
-  g.add(L2.orbitLine);
-  // 掃面速率常數：週期固定 14 秒
-  L2.h=2*Math.PI*a*b/14;
-  // 清空扇形
-  L2.sectors.forEach(s=>g.remove(s)); L2.sectors=[]; L2.secPts=[]; L2.secT=0;
-  if(L2.lblP){L2.lblP.position.set(400+a,5.2+0.75,-2.9);L2.lblA.position.set(400-a,5.2+0.75,-2.9);}
-}
-function planetLocal(nu){
-  const a=L2.a,e=L2.e,c=a*e;
-  const r=a*(1-e*e)/(1+e*Math.cos(nu));
-  return V3(c+r*Math.cos(nu),0,r*Math.sin(nu));
-}
-
-/* ================= 場景 3：牛頓的發射場 (600,0) ================= */
-const MU=25, EARTH={x:600,y:7,z:-6,r:0.64}; // 長度單位：萬公里（地球半徑 6400 km＝0.64；同步軌道 42 164 km≈4.2，約 6.6 倍地球半徑）
-const T3={flying:false,pos:null,vel:null,swept:0,lastAng:0,trailPts:[],trailLine:null,
-          curA:0,curE:0,launchInfo:null};
-(function buildL3(){
-  const fl=new THREE.Mesh(new THREE.CircleGeometry(13,40),new THREE.MeshStandardMaterial({color:0x101828,roughness:1}));
-  fl.rotation.x=-Math.PI/2; fl.position.set(600,0.03,0); scene.add(fl);
-  // 地球
-  const earth=new THREE.Mesh(new THREE.SphereGeometry(EARTH.r,28,22),
-    new THREE.MeshStandardMaterial({color:0x2a6ab0,roughness:0.7,emissive:0x0a2a50,emissiveIntensity:0.6}));
-  earth.position.set(EARTH.x,EARTH.y,EARTH.z); scene.add(earth);
-  const atmo=new THREE.Mesh(new THREE.SphereGeometry(EARTH.r*1.12,28,22),
-    new THREE.MeshBasicMaterial({color:0x6fb0ff,transparent:true,opacity:0.12}));
-  atmo.position.copy(earth.position); scene.add(atmo);
-  // 目標環（垂直平面 z=EARTH.z，Torus 預設就在 XY 平面）
-  const mk=(R,color)=>{
-    const t=new THREE.Mesh(new THREE.TorusGeometry(R,0.03,8,80),
-      new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.45}));
-    t.position.set(EARTH.x,EARTH.y,EARTH.z); scene.add(t); return t;
-  };
-  mk(3.0,0x8ef0b0); mk(4.2,0xffd27a);
-  labelSprite('目標環 r=3 萬公里',EARTH.x+3.4,EARTH.y+3.0,EARTH.z,'#8ef0b0',2.0);
-  labelSprite('同步軌道 r=4.2 萬公里',EARTH.x-4.6,EARTH.y+4.2,EARTH.z,'#ffd27a',2.6);
-  // 高塔與大砲
-  const tower=new THREE.Mesh(new THREE.BoxGeometry(0.6,3.4,0.6),new THREE.MeshStandardMaterial({color:0x2e3a56,roughness:0.8}));
-  tower.position.set(605,1.7,4); scene.add(tower);
-  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.18,1.5,10),new THREE.MeshStandardMaterial({color:0x555c66,roughness:0.4}));
-  barrel.position.set(605,3.6,4); barrel.rotation.z=0.8; scene.add(barrel);
-  labelSprite('牛頓大砲',605,4.8,4,'#ffd27a',2.2);
-  // NPC 牛頓
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.42,1.5,10),new THREE.MeshStandardMaterial({color:0x2c2c3e,roughness:0.9}));
-  body.position.set(595,0.75,5);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.26,12,10),new THREE.MeshStandardMaterial({color:0xd8c0a8,roughness:0.8}));
-  head.position.set(595,1.75,5); scene.add(body,head);
-  labelSprite('牛頓',595,2.5,5,'#ffd27a',1.3);
-  board(makeBoardTexture('萬有引力定律・1687',[
-    'F ＝ GMm／r²',
-    '與兩者質量的乘積成正比、與距離平方成反比',
-    'G ＝ 6.67×10⁻¹¹ N·m²／kg²',
-    '1798 年，卡文迪西用扭秤在實驗室量出 G',
-    '地表：g ＝ GM／R² ≈ 9.8 m/s²',
-    '離地心 2R（地表上空一個地球半徑）：',
-    '重力只剩地表的 1/4',
-    '','蘋果、月亮、你的砲彈——同一條定律。'],'#ffd27a',true),590.4,2.4,-3,Math.PI/2,4.4,3.2);
-  // 砲彈與軌跡
-  T3.ball=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),new THREE.MeshBasicMaterial({color:0xff9a5c}));
-  T3.ball.visible=false; scene.add(T3.ball);
-})();
-const hoursK=23.93/(2*Math.PI*Math.sqrt(Math.pow(4.2,3)/MU)); // 同步軌道週期＝一個恆星日 86 164 s ≈ 23.93 h
-function orbitForecast(r0,v){
-  const eps=v*v/2-MU/r0;
-  if(eps>=0) return {open:true};
-  const a=-MU/(2*eps);
-  const h=r0*v; // 切向發射
-  const e=Math.sqrt(Math.max(0,1+2*eps*h*h/(MU*MU)));
-  const T=2*Math.PI*Math.sqrt(a*a*a/MU)*hoursK;
-  return {open:false,a,e,T};
-}
-function updateForecast(){
-  const r0=+document.getElementById('rSl').value, v=+document.getElementById('vSl').value;
-  document.getElementById('rV').textContent=r0.toFixed(1);
-  document.getElementById('vV').textContent=v.toFixed(2);
-  const f=orbitForecast(r0,v);
-  document.getElementById('orbOut').innerHTML = f.open
-    ? '軌道預報：<b style="color:var(--warn)">超過脫離速度——它不會回來</b>'
-    : `軌道預報：a≈${f.a.toFixed(2)}　e≈${f.e.toFixed(2)}　週期≈${f.T.toFixed(1)} 小時`;
-}
-document.getElementById('rSl').addEventListener('input',updateForecast);
-document.getElementById('vSl').addEventListener('input',updateForecast);
-
-function endFlight(kind){
-  if(!T3.flying) return;
-  T3.flying=false; T3.ball.visible=false;
-  // 存軌跡（降採樣）
-  if(T3.trailPts.length>4){
-    const ds=[]; for(let i=0;i<T3.trailPts.length;i+=3) ds.push([T3.trailPts[i].x-EARTH.x,T3.trailPts[i].y-EARTH.y]);
-    logs.orbits.push({pts:ds,kind});
-    if(logs.orbits.length>12) logs.orbits.shift();
-  }
-}
-document.getElementById('fire').addEventListener('click',()=>{
-  if(logs.fuel<8){toast('燃料不足——先用軌道預報算好再點火');return;}
-  logs.fuel-=8;
-  document.getElementById('fV').textContent=logs.fuel;
-  document.getElementById('fBar').style.width=logs.fuel+'%';
-  endFlight('中斷');
-  const r0=+document.getElementById('rSl').value, v=+document.getElementById('vSl').value;
-  T3.pos={x:r0,y:0}; T3.vel={x:0,y:v};
-  T3.flying=true; T3.swept=0; T3.lastAng=0; T3.trailPts=[];
-  T3.ball.visible=true;
-  const f=orbitForecast(r0,v);
-  T3.launchInfo={r0,v,...f};
-  logs.launches.push({r0,v,open:!!f.open});
-  const rec=document.getElementById('t3rec'), d=document.createElement('div');
-  d.textContent=`r=${r0} v=${v.toFixed(2)} → ${f.open?'脫離':'a='+f.a.toFixed(2)+' e='+f.e.toFixed(2)}`;
-  rec.appendChild(d); rec.scrollTop=1e4;
-  if(T3.trailLine){scene.remove(T3.trailLine);T3.trailLine=null;}
-});
-
-function t3Check(){
-  const f=T3.launchInfo;
-  if(!f||f.open) return;
-  if(!logs.t3tasks[0]){logs.t3tasks[0]=true;toast('✓ 任務①：它繞了一整圈——砲彈成了衛星');}
-  if(!logs.t3tasks[1] && Math.abs(f.a-3)/3<0.05 && f.e<0.12){
-    logs.t3tasks[1]=true;toast('✓ 任務②：目標圓軌道進入成功');}
-  if(!logs.t3tasks[2] && Math.abs(f.a-4.2)/4.2<0.05 && f.e<0.12){
-    logs.t3tasks[2]=true;toast('✓ 任務③：同步軌道！週期 ≈ 23 時 56 分（一個恆星日）',true);
-    setTimeout(openGeoQuiz,1400);
-  }
-}
-function openGeoQuiz(){
-  if(prog.l3) return;
-  openModal(`<h2>最後一問</h2><div class="sub">說得出原因，才算真的懂</div>
-    <p>你剛把衛星送進了同步軌道。<br>為什麼「跟地球自轉同步」的圓軌道<b>只有一個高度</b>？</p>
-    <div class="opts" style="flex-direction:column">
-      <button data-a="0">因為那個高度的引力剛好消失</button>
-      <button data-a="1">因為圓軌道的週期只由半徑決定——要和地球自轉同步，就只有一個半徑</button>
-      <button data-a="2">因為再高就會被大氣層拖慢</button>
-      <button data-a="3">因為只有那個高度的衛星不受地球自轉影響</button>
-    </div>`);
-  md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-    closeModal();
-    if(b.dataset.a==='1'){
-      prog.l3=true; markDone(3); unlock(4);
-      toast('★ 「原因」完成——反思展區之門已開啟',true);
-      aiPush('bot','（牛頓）蘋果和月亮，落下的是同一種力。去反思展區看看你這一路的軌跡吧。');
-    }else{
-      toast('再想想——引力在那個高度並沒有消失，大氣也早就稀薄到可以忽略');
-      setTimeout(openGeoQuiz,1500);
-    }
-  });
-}
-
-/* ================= 場景 4：反思展區 (800,0) ================= */
-const L4={cx:800,cz:0,boards:[]};
+const L4={boards:[]};
 (function buildL4(){
   room(800,0,18,0x1a2030);
   labelSprite('反思展區',800,5.0,0,'#8ef0b0',3.4);
-  labelSprite('你的軌道嘗試',808.5,4.3,0,'#8fb8ff',2.6);
-  const pmat=new THREE.MeshStandardMaterial({color:0x2a3450,roughness:0.7});
-  const p1=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.55,1.0,16),pmat); p1.position.set(800,0.5,0); scene.add(p1);
-  const p2=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.55,1.0,16),pmat.clone()); p2.position.set(800,0.5,-4); scene.add(p2);
-  labelSprite('個人回饋',800,1.9,0,'#8fb8ff',1.7);
-  labelSprite('總回顧',800,1.9,-4,'#ffd27a',1.5);
+  const pm=mat(0x2a3450,{roughness:0.7});
+  [[0,0,'個人回饋','#8fb8ff'],[0,-4,'反思札記','#ffd27a'],[4,-2,'我的證書','#8ef0b0']].forEach(([x,z,t,c])=>{
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.55,1.0,16),pm),800+x,0.5,z); labelSprite(t,800+x,1.9,z,c,1.7);});
 })();
+const MAXSCORE=Q.length*3;
+function rankOf(score){const R=CT.RANKS.map(([p,t])=>[p*MAXSCORE/45,t]);for(const [min,t] of R) if(score>=min) return t; return R[R.length-1][1];}
+function score(){return Object.values(G.answers).reduce((a,r)=>a+(r.points||0),0);}
 function buildL4Boards(){
   L4.boards.forEach(b=>scene.remove(b)); L4.boards=[];
-  // 關卡一：抄錄與試算史
-  const l1lines = logs.collected.length
-    ? [...logs.collected.map(p=>`抄錄：${p.n}　T=${p.T}　R=${p.R}`).slice(0,6),
-       `試算 ${logs.expTries} 次${logs.pred?`・預測天王星 T≈${logs.pred} 年`:''}`]
-    : ['（沒有紀錄）'];
-  L4.boards.push(board(makeBoardTexture('觀測・你的探究表',l1lines,'#ffd27a',true),800-8.8,2.2,0,Math.PI/2));
-  // 關卡三：軌道嘗試「失敗地圖」
-  const cv=document.createElement('canvas'); cv.width=380; cv.height=300;
-  const g=cv.getContext('2d');
-  g.fillStyle='#0a1020'; g.fillRect(0,0,380,300);
-  const cxp=190,cyp=150,scale=12.5;
-  g.strokeStyle='rgba(143,184,255,0.3)';
-  [3.0,4.2].forEach(R=>{g.beginPath();g.arc(cxp,cyp,R*scale,0,Math.PI*2);g.stroke();});
-  g.fillStyle='#2a6ab0'; g.beginPath(); g.arc(cxp,cyp,EARTH.r*scale,0,Math.PI*2); g.fill();
-  const cols=['#ff9a5c','#8ef0b0','#ffd27a','#8fb8ff','#ff6a8c','#b09aff'];
-  logs.orbits.forEach((o,i)=>{
-    g.strokeStyle=cols[i%cols.length]; g.globalAlpha=0.85; g.beginPath();
-    o.pts.forEach(([x,y],k)=>{const px=cxp+x*scale,py=cyp-y*scale; k?g.lineTo(px,py):g.moveTo(px,py);});
-    g.stroke();
-  });
-  g.globalAlpha=1; g.fillStyle='#8ea3c4'; g.font='16px sans-serif';
-  g.fillText(`共 ${logs.launches.length} 次發射・脫離 ${logs.escapes} 次・墜毀 ${logs.crashes} 次`,16,286);
-  const hb=new THREE.Mesh(new THREE.PlaneGeometry(4.2,3.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));
-  hb.position.set(800+8.8,2.2,0); hb.rotation.y=-Math.PI/2; scene.add(hb); L4.boards.push(hb);
-  // 關卡二紀錄
-  const poe=logs.poe;
-  L4.boards.push(board(makeBoardTexture('規律・你的預測與觀察',[
-    poe?`POE 預測：「${poe.ans}」${poe.ans==='變快'?'（正確）':'（觀察後修正為：變快）'}`:'（未作答）',
-    `離心率調整：${logs.eChanges} 次`,
-    logs.l2tasks[0]?'✓ 指出太陽在焦點':'－ 未完成太陽位置',
-    logs.l2tasks[1]?'✓ 近日點觀察完成':'－ 未觀察行星經過近日點',
-    logs.l2tasks[3]?'✓ 計算台：r1v1＝r2v2、R＝(r1+r2)/2':'－ 未完成計算台',
-    '','八角分的誤差，換來了橢圓。'],'#8fb8ff',true),800,2.2,-8.8,0));
-  // 遷移題
-  L4.boards.push(board(makeBoardTexture('最後一問（不計分）',[
-    '如果地球突然變重兩倍，',
-    '你剛才送上同步軌道的衛星',
-    '會怎麼樣？',
-    '','（把你的推理告訴 AI 老師——',
-    '提示：想想引力和它現在的速率。）'],'#ff9a7a',true),800,2.2,8.8,Math.PI));
+  const recLines=hooks.l4Lines?hooks.l4Lines():['（沒有紀錄）'];
+  L4.boards.push(board(makeBoardTexture(CT.L4_TITLE||'你的探究紀錄',recLines.slice(0,9),'#ffd27a',true),800-8.8,2.2,0,4.0,2.95,Math.PI/2));
+  const lines=ST.filter(s=>s.steps.length).map(s=>{const pts=s.steps.reduce((a,n)=>a+((G.answers[n]||{}).points||0),0),tries=s.steps.reduce((a,n)=>a+((G.answers[n]||{}).attempts||0),0);
+    return `${s.name}：${pts}／${s.steps.length*3} 分（作答 ${tries} 次）`;});
+  lines.push('',`總分 ${score()}／${MAXSCORE}・${rankOf(score())}`);
+  L4.boards.push(board(makeBoardTexture('你的答題歷程',lines,'#8fb8ff',true),800+8.8,2.2,0,4.0,2.95,-Math.PI/2));
+  const law=G.assembled?[...wrapPlain(CT.CERT.line,16),'',`　　${CT.CERT.big}（拼組嘗試 ${G.asmTries} 次）`,'',CT.CERT.next||'']:['（尚未拼組）'];
+  L4.boards.push(board(makeBoardTexture('你拼出的定律',law.slice(0,9),'#8ef0b0',true),800,2.2,-8.8,4.0,2.95,0));
+  L4.boards.push(board(makeBoardTexture('最後一問（不計分）',CT.LAST_Q,'#ff9a7a',true),800,2.2,8.8,4.0,2.95,Math.PI));
 }
+function wrapPlain(s,n){const out=[];let l='';for(const ch of s){l+=ch;if(l.length>=n&&/[，。、；]/.test(ch)){out.push(l);l='';}}if(l)out.push(l);return out;}
 
-/* ================= 進度／傳送 ================= */
-const spawns=[{x:0,z:8},{x:200,z:7.5},{x:400,z:9},{x:600,z:8.5},{x:800,z:6}];
-let _uiZone=-1;
-/* 任務燈號：完成即亮綠燈（每格畫面檢查，狀態改變才更新） */
-const TASK_GROUPS=[['2',()=>logs.l2tasks],['3',()=>logs.t3tasks]];
-let _tkSig='';
-function renderTaskLamps(){
-  const sig=TASK_GROUPS.map(([k,f])=>(f()||[]).map(Number).join('')).join('|');
-  if(sig===_tkSig) return; _tkSig=sig;
-  TASK_GROUPS.forEach(([k,f])=>(f()||[]).forEach((d,i)=>document.querySelectorAll('[data-tk="'+k+'-'+i+'"]').forEach(el=>el.classList.toggle('done',!!d))));
+/* ================= 狀態／傳送 ================= */
+const prog={}; prog['l'+LEVEL]=false;
+let zone=MAIN, uiOpen=false;
+window.__BT_state=()=>({zone,uiOpen});
+function inMain(){return zone===MAIN;}
+function setZoneVisual(){
+  const z1=inMain();
+  sky.visible=z1; stars.visible=z1;
+  scene.fog.density=z1?0.011:0.02;
+  if(!z1){scene.background.set(0x05070f); scene.fog.color.set(0x05070f);}
+  $('compass').style.display=z1&&started?'flex':'none';
+  $('tray').style.display=started?'flex':'none';
+  $('zoneName').textContent=z1?`${C.ROOM_MAP[ROOM.id].door}・${C.ROOM_MAP[ROOM.id].name}`:'反思展區';
 }
-function setZoneUI(){
-  renderTaskLamps();
-  if(zone===_uiZone) return; _uiZone=zone;
-  document.getElementById('p1').style.display=(zone===1)?'block':'none';
-  document.getElementById('p2').style.display=(zone===2)?'block':'none';
-  document.getElementById('p3').style.display=(zone===3)?'block':'none';
+function goto(z){
+  if(z===0) z=BT.startZone();
+  BT.onGoto(z);
+  zone=z; autoGo=false;
+  if(z===MAIN){camera.position.set(CX+SPAWN[0],1.7,SPAWN[1]); camera.rotation.set(0,0,0);}
+  else{camera.position.set(800,1.7,6); camera.rotation.set(0,0,0); buildL4Boards(); BT.filterL4(L4.boards,scene);}
+  setZoneVisual(); updatePanels();
 }
-function goto(z){ if(z===0) z=BT.startZone(); BT.onGoto(z);
-  zone=z;
-  const s=spawns[z];
-  camera.position.set(s.x,1.7,s.z);
-  camera.rotation.set(0,0,0);
-  if(z===2&&logs.poe===null) setTimeout(openPOE,600);
-  if(z===3) updateForecast();
-  if(z===4){ buildL4Boards(); BT.filterL4(L4.boards,scene); }
-  setZoneUI();
+function tpStation(i){
+  if(!inMain()){zone=MAIN;setZoneVisual();}
+  const p=GOALS[i]; const from=i>0?GOALS[i-1]:SPAWN;
+  const dx=p[0]-from[0], dz=p[1]-from[1], L=Math.hypot(dx,dz)||1;
+  camera.position.set(CX+p[0]-dx/L*1.6,1.7,p[1]-dz/L*1.6);
+  camera.rotation.set(0,Math.atan2(-dx,-dz),0);
+  BT.emit('NV','teleport','S'+i,true); autoGo=false;
 }
-function unlock(n){ BT.onUnlock(prog); n=4;
-  const names={2:'d2',3:'d3',4:'d4'};
-  const row=document.getElementById('m'+n);
-  row.classList.add('open'); row.querySelector('.st').textContent='○';
-  row.querySelector('button').disabled=false;
-  const d=window.__doors[names[n]]; if(d) d.material.color.set(0x8fb8ff);
+function unlockReflect(){
+  BT.onUnlock(prog);
+  const row=$('m4'); row.classList.add('open'); row.querySelector('.st').textContent='○'; row.querySelector('button').disabled=false;
 }
-function markDone(n){
-  const row=document.getElementById('m'+n);
-  row.querySelector('.st').textContent='✓'; row.querySelector('.st').style.color='var(--ok)';
-}
+function markDone(){const r=$('m'+LEVEL);if(!r)return;r.querySelector('.st').textContent='✓';r.querySelector('.st').style.color='var(--ok)';}
 document.querySelectorAll('#map button[data-z]').forEach(b=>b.addEventListener('click',()=>goto(+b.dataset.z)));
-document.getElementById('unlockAll').addEventListener('click',()=>{unlock(2);unlock(3);unlock(4);toast('示範模式：全部解鎖');});
+$('unlockAll').addEventListener('click',()=>{unlockReflect();toast('示範模式：反思區已開啟（不算完成本間）');});
+function renderMap(){
+  const el=$('stList');
+  const rows=ST.map((s,i)=>{const done=G.cleared.includes(i)&&(s.piece==null||G.pieces[i]);const cur=i===G.station;
+    const can=TEACHER||i<=G.station;
+    return `<div class="srow ${done?'done':''} ${cur?'cur':''}"><span class="st">${done?'✓':cur?'●':can?'○':'🔒'}</span><span class="nm">${i}・${esc(s.name)}</span><button data-st="${i}" ${can?'':'disabled'}>前往</button></div>`;});
+  rows.push(`<div class="srow ${G.assembled?'done':G.station>=ST.length?'cur':''}"><span class="st">${G.assembled?'✓':G.station>=ST.length?'●':'🔒'}</span><span class="nm">石碑・拼回定律</span><button data-st="6" ${TEACHER||G.station>=ST.length?'':'disabled'}>前往</button></div>`);
+  el.innerHTML=rows.join('');
+  el.querySelectorAll('button[data-st]').forEach(b=>b.onclick=()=>tpStation(+b.dataset.st));
+}
+function renderTray(){
+  const t=$('tray'); t.querySelectorAll('.slot').forEach(s=>s.remove());
+  PIECES.forEach((p,i)=>{const d=document.createElement('span');d.className='slot'+(Object.keys(G.pieces).length>i?' on':'');d.textContent=p.glyph;d.title=p.text;t.appendChild(d);});
+}
+(function(){ // 任務地圖可收合（手機預設收合）
+  const m=$('map'), h=m.querySelector('h3'); h.classList.add('clickable'); h.setAttribute('data-bt-skip','');
+  const mark=()=>{h.dataset.base=h.dataset.base||h.textContent; h.textContent=h.dataset.base+(m.classList.contains('min')?'　▸ 展開':'　▾');};
+  h.addEventListener('click',()=>{m.classList.toggle('min');mark();});
+  setTimeout(()=>{ if(innerWidth<=680) m.classList.add('min'); mark(); },0);
+})();
 
-/* ================= 模態框／Toast ================= */
-const mb=document.getElementById('modalBack'), md=document.getElementById('modal');
-function openModal(html){ BT.onModal(html); md.innerHTML=html; mb.style.display='flex'; uiOpen=true; document.exitPointerLock&&document.exitPointerLock(); }
-function closeModal(){ mb.style.display='none'; uiOpen=false; }
-mb.addEventListener('click',e=>{ if(e.target===mb) closeModal(); });
+document.querySelectorAll('.sidePanel .pcol').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('.sidePanel');p.classList.toggle('min');b.textContent=p.classList.contains('min')?'展開':'收合';}));
+/* ================= 對話框 ================= */
+const mb=$('modalBack'), md=$('modal');
+let modalMode='', modalCleanup=null;
+function openModal(html,mode){ BT.onModal(html); if(modalCleanup){modalCleanup();modalCleanup=null;}
+  md.innerHTML=html; modalMode=mode||''; mb.className=mode==='rpg'?'rpgMode':(mode||''); mb.style.display='flex'; uiOpen=true;
+  autoGo=false; document.exitPointerLock&&document.exitPointerLock(); }
+function closeModal(){ if(modalCleanup){modalCleanup();modalCleanup=null;} md.innerHTML=''; mb.style.display='none'; mb.className=''; uiOpen=false; modalMode=''; }
+mb.addEventListener('click',e=>{ if(e.target===mb&&!modalMode) closeModal(); });
 let toastTimer;
 function toast(msg,long){ msg=BT.onToast(msg);
-  const t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),long?4600:2600);
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),long?4800:2800);
 }
-
-/* ================= 互動點 ================= */
-function npcTycho(){
-  openModal(`<h2>第谷</h2><div class="sub">1590年代・汶島天堡</div>
-  <p>「望遠鏡？那是我死後才發明的東西。這裡的每一筆資料，都是肉眼、六分儀，和二十年的夜晚。」</p>
-  <p>「數字都在牆上。我到死都沒看出它們藏著什麼——<b>也許你可以。</b>」</p>
-  <p>「提醒你一件事：別急著把兩個數字相除。有時候，得先讓它們的次方不一樣。」</p>
-  <div class="foot"><button>去抄資料</button></div>`);
-  md.querySelector('.foot button').onclick=closeModal;
+let bannerTimer;
+function banner(i){
+  const s=ST[i]; $('bAct').textContent=CT.ACTS[s.act].name; $('bName').textContent=s.name; $('bLabel').textContent=s.label+'　'+s.pre;
+  $('banner').classList.add('show'); clearTimeout(bannerTimer); bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),3400);
 }
-function sunQuiz(){
-  if(logs.l2tasks[0]){toast('已回答——太陽在焦點上');return;}
-  openModal(`<h2>太陽在哪裡？</h2><div class="sub">看清楚模型再回答——灰點是橢圓的幾何中心</div>
-    <p>這顆行星繞著橢圓走。太陽的位置在——</p>
-    <div class="opts" style="flex-direction:column">
-      <button data-a="0">橢圓的中心</button>
-      <button data-a="1">橢圓的其中一個焦點</button>
-      <button data-a="2">橢圓的邊上</button>
-      <button data-a="3">軌道外面、離軌道最遠的地方</button>
-    </div>`);
-  md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-    closeModal();
-    if(b.dataset.a==='1'){logs.l2tasks[0]=true;toast('✓ 任務①：太陽不在中心，在焦點——課本 2D 圖最常騙人的地方');l2CheckClear();}
-    else toast('再看一次模型：灰色小點才是中心，太陽在它旁邊那顆亮的');
-  });
-}
-const CALC_QS=[
-  {h:'第二定律・r1v1＝r2v2',q:'某彗星在<b>近日點</b>距太陽 r1＝1 AU，速率 v1＝40 km/s；<br><b>遠日點</b>距太陽 r2＝4 AU。遠日點速率 v2 約為？',
-   o:['160 km/s','40 km/s','10 km/s','2.5 km/s'],ans:2,
-   hint:['距離變遠，速率應該變大還是變小？看看模型。','連線變長了，速率不可能不變——掃面積要相等。','','r1v1＝r2v2 是一次方的反比，不是平方：1×40＝4×v2。'],
-   ok:'✓ 1×40＝4×v2，v2＝10 km/s——距離變 4 倍，速率變 1/4'},
-  {h:'第二定律・看模型',q:'若行星的遠日距是近日距的 <b>3 倍</b>（r2＝3r1），<br>近日點速率是遠日點速率的幾倍？',
-   o:['1/3 倍','3 倍','9 倍','一樣快'],ans:1,
-   hint:['近日點比較近，應該比較快還是比較慢？','','r1v1＝r2v2 是一次方的關係，不是平方。','回到模型看速率條：近日點和遠日點一樣嗎？'],
-   ok:'✓ v1／v2＝r2／r1＝3。把模型的離心率調到 0.5，就是這個比例'},
-  {h:'平均軌道半徑',q:'哈雷彗星的近日距 r1≈0.6 AU，遠日距 r2≈35 AU。<br>它的平均軌道半徑 R＝(r1＋r2)／2 約為？',
-   o:['約 4.6 AU','約 17.2 AU','約 17.8 AU','約 35.6 AU'],ans:2,
-   hint:['4.6 是 √(r1×r2)——平均軌道半徑用的是相加除以 2。','17.2 是 (35−0.6)／2——要相加，不是相減。','','35.6 只是 r1＋r2，還要除以 2。'],
-   ok:'✓ R＝(0.6＋35)／2≈17.8 AU——也就是橢圓的半長軸'},
-  {h:'接回第三定律',q:'用你算出的 R≈17.8 AU 和第一關的 T²＝R³，<br>哈雷彗星的週期約為？',
-   o:['約 18 年','約 75 年','約 317 年','約 5640 年'],ans:1,
-   hint:['18 年是把 T 當成和 R 一樣——T∝R 不對。','','317 年是 R²——要用 T²＝R³。','5640 年是 R³——別忘了最後要開根號。'],
-   ok:'✓ T＝√(17.8³)≈75 年——哈雷彗星大約每 76 年回來一次'},
-];
-function calcDesk(){
-  if(logs.l2tasks[3]){toast('計算台已完成——r1v1＝r2v2、R＝(r1＋r2)／2');return;}
-  let i=0;
-  const ask=()=>{
-    const c=CALC_QS[i];
-    openModal(`<h2>${c.h}</h2><div class="sub">克卜勒的計算台・第 ${i+1}／${CALC_QS.length} 題</div>
-      <p>${c.q}</p>
-      <div class="opts" style="flex-direction:column">${c.o.map((t,k)=>`<button data-a="${k}">${t}</button>`).join('')}</div>`);
-    md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-      const k=+b.dataset.a; logs.calcTries.push({q:i+1,a:c.o[k],ok:k===c.ans});
-      if(k===c.ans){
-        closeModal(); toast(c.ok,true); i++;
-        if(i<CALC_QS.length){ setTimeout(ask,1600); }
-        else{
-          logs.l2tasks[3]=true;
-          aiPush('bot','（克卜勒）近日點快、遠日點慢，快慢剛好和距離成反比；而第三定律裡的 R，其實是近日距和遠日距的平均。');
-          setTimeout(()=>toast('✓ 任務④：計算台完成',true),1200);
-          l2CheckClear();
-        }
-      }else{
-        closeModal(); toast(c.hint[k]||'再想一次',true); setTimeout(ask,1800);
-      }
-    });
+let typing=null;
+function talk(lines,done,endLabel){
+  let k=0, ended=false;
+  const html=()=>{const L=lines[k], P=PEOPLE[L.who]||PEOPLE.guide;
+    return `<div class="rpg"><div class="face" style="--c:${P.color}">${esc(P.glyph)}</div><div class="rtxt"><h2>${esc(P.name)}</h2><div class="sub">${esc(P.role)}</div>
+      <p id="rpgLine"></p><div class="foot"><span class="cnt">${k+1}／${lines.length}　（空白鍵繼續）</span><button id="rpgNext">${k<lines.length-1?'繼續 ▶':esc(endLabel||'好')}</button></div></div></div>`;};
+  const bind=()=>{
+    const el=$('rpgLine'), text=lines[k].text;
+    if(settings.calm){el.textContent=text;typing=null;}
+    else{let n=0;typing=setInterval(()=>{n+=1;el.textContent=text.slice(0,n);if(n>=text.length){clearInterval(typing);typing=null;}},26);}
+    $('rpgNext').onclick=next;
   };
-  ask();
+  const next=()=>{
+    if(typing){clearInterval(typing);typing=null;$('rpgLine').textContent=lines[k].text;return;}
+    if(ended) return;
+    k++; if(k<lines.length){md.innerHTML=html();bind();} else {ended=true; closeModal(); done&&done();}
+  };
+  openModal(html(),'rpg'); bind();
+  modalCleanup=()=>{if(typing){clearInterval(typing);typing=null;}};
 }
-function l2CheckClear(){
-  if(prog.l2) return;
-  if(logs.l2tasks.every(Boolean)) setTimeout(openL2Final,1200);
-}
-function openL2Final(){
-  if(prog.l2) return;
-  openModal(`<h2>為什麼近日點比較快？</h2><div class="sub">克卜勒第二定律的核心</div>
-    <p>你看到了：靠近太陽時它跑得快，遠離時慢。<br><b>為什麼？</b></p>
-    <div class="opts" style="flex-direction:column">
-      <button data-a="0">靠近太陽時被高溫推了一把</button>
-      <button data-a="1">連線變短了——要在相同時間掃過相同面積，就得跑得更快</button>
-      <button data-a="2">純屬巧合，每顆行星不一樣</button>
-      <button data-a="3">靠近太陽時阻力變小，所以跑得比較快</button>
-    </div>`);
-  md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-    closeModal();
-    if(b.dataset.a==='1'){
-      prog.l2=true; markDone(2); unlock(3);
-      toast('★ 「規律」完成——原因之門已開。克卜勒只回答了「怎麼動」，牛頓要回答「為什麼」',true);
-      aiPush('bot','（克卜勒）我算出了規律，但我不知道是什麼力在推它。下一道門後的人知道。');
-    }else{
-      toast('地上的扇形色塊就是提示——每一塊的面積都相等');
-      setTimeout(openL2Final,1600);
-    }
-  });
-}
-function endingRecap(){
-  const poe=logs.poe;
-  const bestGeo=logs.t3tasks[2];
-  openModal(`<h2>回顧・觀測、規律、原因</h2><div class="sub">你這一趟走過的路</div>
-  <p><b>觀測</b>──你在第谷的觀測台抄錄了 ${logs.collected.length} 顆行星的資料，試算 ${logs.expTries} 次後找到那個不變的量：T²／R³${logs.pred?`，並成功預測天王星的週期約 ${logs.pred} 年`:''}。</p>
-  <p><b>規律</b>──你預測近日點速率「${poe?poe.ans:'—'}」${poe&&poe.ans==='變快'?'（一開始就對了）':'（觀察後你看到了：變快）'}，指出太陽在焦點，並把離心率改了 ${logs.eChanges} 次確認等面積規律不變。</p>
-  <p><b>原因</b>──你點火 ${logs.launches.length} 次（脫離 ${logs.escapes} 次、墜毀 ${logs.crashes} 次），剩餘燃料 ${logs.fuel}／100${bestGeo?'，最後把衛星送進了同步軌道':''}。</p>
-  <p style="border-top:1px solid var(--line);padding-top:12px">人類花了兩千年弄懂這條路徑的形狀。<br><b>你花了一節課——而且是自己算出來的。</b></p>
-  <p class="sub">牆上還有最後一問：地球變重兩倍，你的衛星會怎樣？（告訴 AI 老師你的推理）</p>
-  <div class="foot"><button id="endOk">關閉</button></div>`);
-  document.getElementById('endOk').onclick=closeModal;
-}
+addEventListener('keydown',e=>{ if(modalMode==='rpg'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();const b=$('rpgNext');if(b)b.click();} });
 
-const interactables=[
-  {x:-8,z:-14,r:2.6,zone:0,label:'進入：觀測・第谷的觀測台',act:()=>goto(1)},
-  {x:0,z:-14,r:2.6,zone:0,label:'進入：規律・克卜勒的橢圓廳',act:()=>prog.l1?goto(2):toast('這道門還鎖著——先完成「觀測」')},
-  {x:8,z:-14,r:2.6,zone:0,label:'進入：原因・牛頓的發射場',act:()=>prog.l2?goto(3):toast('這道門還鎖著——先完成「規律」')},
-  {x:0,z:14,r:2.6,zone:0,label:'進入：反思展區',act:()=>prog.l3?goto(4):toast('完成三道關卡後開啟')},
-  {x:204.5,z:4.8,r:2.2,zone:1,label:'與第谷交談',act:npcTycho},
-  {x:400,z:0,r:3.4,zone:2,label:'回答：太陽在哪裡？',act:sunQuiz},
-  {x:394.5,z:6.4,r:2.0,zone:2,label:'克卜勒的計算台（四道題）',act:calcDesk},
-  {x:595,z:5,r:2.2,zone:3,label:'與牛頓交談',act:()=>{
-    openModal(`<h2>牛頓</h2><div class="sub">1687・《原理》</div>
-    <p>「把砲彈打得夠快，它的墜落就永遠追不上地面的彎曲——<b>它就在墜落中環繞。</b>」</p>
-    <p>「月亮沒有懸在天上。月亮一直在掉，只是一直沒掉到。」</p>
-    <p>「控制台交給你。記住：燃料有限，先算，再點火。」</p>
-    <div class="foot"><button>開始發射</button></div>`);
-    md.querySelector('.foot button').onclick=closeModal;
-  }},
-  {x:800,z:0,r:1.9,zone:4,label:'請 AI 老師給我個人回饋',act:aiSummary},
-  {x:800,z:-4,r:1.9,zone:4,label:'反思札記與學習歷程',act:()=>BT.reflect()},
-  {x:200,z:9.5,r:2.2,zone:1,label:BT.exitLabel,act:()=>BT.leave()},
-  {x:400,z:11.5,r:2.2,zone:2,label:BT.exitLabel,act:()=>BT.leave()},
-  {x:600,z:11,r:2.2,zone:3,label:BT.exitLabel,act:()=>BT.leave()},
-  {x:800,z:8.3,r:1.8,zone:4,label:BT.exitLabel,act:()=>BT.leave()},
-];
-// 六面行星板的抄錄互動點
-PLANETS.forEach((p,i)=>{
-  const a=(i/PLANETS.length)*Math.PI*2;
-  interactables.push({x:200+Math.cos(a)*8.6,z:Math.sin(a)*8.6,r:2.0,zone:1,
-    label:`抄錄「${p.n}」的資料`,act:()=>{
-      if(logs.collected.find(c=>c.n===p.n)){toast(p.n+' 已經抄過了');return;}
-      logs.collected.push(p);
-      const rec=document.getElementById('t1rec');
-      if(logs.collected.length===1) rec.textContent='';
-      const d=document.createElement('div');
-      d.innerHTML=`<b>${p.n}</b>　T=${p.T} 年　R=${p.R} AU`;
-      rec.appendChild(d);
-      toast(`✓ 抄錄 ${p.n}（${logs.collected.length}／6）`);
-      if(logs.collected.length>=4) document.getElementById('t1calc').disabled=false;
-    }});
-});
-let nearInteract=null;
+/* ================= 站點邏輯 ================= */
+let hooks={tasks:{}};
+function taskDef(i){return hooks.tasks[ST[i].task];}
+function taskDone(i){
+  const s=ST[i];
+  if(s.task==='talk') return !!G.tasks['talk'+i];
+  const d=taskDef(i); return d?!!d.done():true;
+}
+function stationLabel(i){
+  const s=ST[i];
+  if(i>G.station) return `（尚未開放）${s.name}`;
+  if(G.cleared.includes(i)){ if(s.piece!=null&&!G.pieces[i]) return `蒐集：定律碎片「${PIECES[s.piece].text}」`; return `閱讀：${s.name}的重點`; }
+  if(!taskDone(i)){
+    if(s.task==='talk') return `與${shortName(s.npc||HOST)}交談`;
+    const d=taskDef(i); return d?(typeof d.label==='function'?d.label():d.label):'操作';
+  }
+  return `回答：${s.name}的提問`;
+}
+function stationAct(i){
+  const s=ST[i];
+  if(i>G.station){toast(`沿著發光的石板走，先完成「${ST[Math.min(G.station,ST.length-1)].name}」`);return;}
+  if(G.cleared.includes(i)){
+    if(s.piece!=null&&!G.pieces[i]) return collectPiece(i);
+    return talk([{who:s.npc||'guide',text:'重點：'+s.learn}]);
+  }
+  if(!taskDone(i)){
+    if(s.task==='talk') return talk(s.talk,()=>{G.tasks['talk'+i]=true;save();
+      if(!s.steps.length) clearStation(i); else showQuestion();},s.steps.length?'開始作答':'出發');
+    const d=taskDef(i);
+    if(s.talk&&!G.tasks['pre'+i]) return talk(s.talk,()=>{G.tasks['pre'+i]=true;save();d.act();},d.go||'開始');
+    return d.act();
+  }
+  showQuestion();
+}
+function clearStation(i){
+  if(!G.cleared.includes(i)) G.cleared.push(i);
+  G.qIndex=0; G.hp=3; save(); refreshBoard(i); piecesVisible(); renderMap();
+  if(ST[i].piece!=null){ sfx('collect'); toast(`★ 「${ST[i].name}」完成——定律碎片出現了，靠近按 E 蒐集`,true); }
+  else advance();
+}
+function collectPiece(i){
+  G.pieces[i]=true; sfx('collect'); piecesVisible(); renderTray(); steleUpdate();
+  const n=Object.keys(G.pieces).length;
+  toast(`✓ 蒐集定律碎片「${PIECES[ST[i].piece].text}」（${n}／${PIECES.length}）`+(n===PIECES.length?`——帶著它們去${CT.STELE_NAME||'石碑'}`:''),true);
+  advance();
+}
+function advance(){
+  G.station=Math.min(G.station+1,ST.length); G.qIndex=0; G.hp=3; save();
+  placeHost(); paintPath(); renderMap(); updatePanels(); setEnvTarget(false);
+  hooks.onAdvance&&hooks.onAdvance(G.station);
+}
+function actNow(){ return G.station<ST.length?ST[G.station].act:2; }
+/* 任務完成時的統一提示 */
+function taskComplete(msg){ save(); sfx('good'); toast('✓ 任務：'+msg+'——回到本站看板前按 E 回答提問',true); renderMap(); }
 
-/* ================= 關卡一：試算器 ================= */
-document.querySelectorAll('#pBtns button').forEach(b=>b.addEventListener('click',()=>{
-  L1.p=+b.dataset.p;
-  document.querySelectorAll('#pBtns button').forEach(x=>x.classList.toggle('sel',x===b));
-}));
-document.querySelectorAll('#qBtns button').forEach(b=>b.addEventListener('click',()=>{
-  L1.q=+b.dataset.q;
-  document.querySelectorAll('#qBtns button').forEach(x=>x.classList.toggle('sel',x===b));
-}));
-document.getElementById('t1calc').addEventListener('click',()=>{
-  if(!L1.p||!L1.q){toast('先選 T 和 R 的次方');return;}
-  logs.expTries++;
-  const out=document.getElementById('t1out');
-  const vals=logs.collected.map(p=>({n:p.n,v:Math.pow(p.T,L1.p)/Math.pow(p.R,L1.q)}));
-  out.innerHTML=`<b>T^${L1.p}／R^${L1.q}</b><br>`+vals.map(x=>`${x.n}：${x.v.toFixed(3)}`).join('<br>');
-  const vs=vals.map(x=>x.v), constant=Math.max(...vs)/Math.min(...vs)<1.1;
-  if(constant){
-    out.innerHTML+='<br><b style="color:var(--ok)">每一顆都一樣——不變的量出現了！</b>';
-    document.getElementById('t1pred').style.display='block';
-    toast('✓ T²／R³ 對每顆行星都是定值——這就是克卜勒第三定律');
+/* ================= 提問（六種題型） ================= */
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function currentQ(){const s=ST[G.station];return Q.find(q=>q.no===s.steps[G.qIndex]);}
+function heartsHTML(){return `<span class="hearts" aria-label="剩 ${G.hp} 顆心">${[0,1,2].map(i=>i<G.hp?'♥':'♡').join('')}</span>`;}
+function normNum(v){return String(v).replace(/[０-９．－]/g,c=>c==='．'?'.':c==='－'?'-':String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^\d.\-]/g,'');}
+function showQuestion(){
+  const s=ST[G.station], q=currentQ(); if(!q) return;
+  let body='';
+  if(q.type==='choice') body=`<div class="opts col">${shuffle(q.options.map((t,i)=>({t,i}))).map(o=>`<button data-i="${o.i}">${esc(o.t)}</button>`).join('')}</div>`;
+  else if(q.type==='tf') body=`<div class="opts"><button data-v="1">○ 正確</button><button data-v="0">✕ 錯誤</button></div>`;
+  else if(q.type==='multi') body=`<div class="opts col">${q.options.map((t,i)=>`<label class="mchk"><input type="checkbox" value="${i}"><span>${esc(t)}</span></label>`).join('')}</div>`;
+  else if(q.type==='fill') body=`<div class="opts fill"><input id="qFill" type="text" inputmode="decimal" autocomplete="off" placeholder="輸入數字" aria-label="答案"><span class="unit">${esc(q.unit||'')}</span></div>`;
+  else if(q.type==='match') body=`<div class="opts col">${q.pairs.map((p,i)=>`<div class="mrowq"><span>${esc(p[0])}</span><select id="qm${i}" aria-label="${esc(p[0])}"><option value="">— 選擇 —</option>${q.choices.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>`).join('')}</div>`;
+  else if(q.type==='order') body=chipsHTML(shuffle(q.items.map((t,i)=>({t,i}))),'依序點選 ↓（點下方的可以退回）');
+  const needSubmit=!['choice','tf'].includes(q.type);
+  openModal(`<div class="qhead"><span class="lv">${CT.LEVELS[q.level]}</span><span class="qno">${esc(s.name)}・第 ${G.qIndex+1}／${s.steps.length} 題</span>${heartsHTML()}</div>
+    <h2 class="qh">${esc(q.prompt)}</h2>${q.type==='multi'?'<div class="sub">可複選</div>':''}
+    ${body}<div id="qfb" class="qfb"></div>
+    <div class="foot" id="qFoot"><button id="qLeave" class="ghost">先離開</button><button id="qHint" class="ghost">提示</button>${needSubmit?'<button id="qSubmit">送出</button>':''}</div>`,'quiz');
+  $('qLeave').onclick=closeModal;
+  $('qHint').onclick=()=>{G.hints++;const f=$('qfb');f.className='qfb info';f.innerHTML='💡 '+esc(q.hint||'回到展板再看一次。');};
+  if(q.type==='choice') md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{b.classList.add('pick');const i=+b.dataset.i;judge(q,i===q.ans,i,b.textContent);});
+  if(q.type==='tf') md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{b.classList.add('pick');judge(q,(b.dataset.v==='1')===q.answer,null,b.textContent);});
+  if(q.type==='order') bindChips();
+  if(q.type==='fill'){const f=$('qFill');f.focus();f.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('qSubmit').click();}});}
+  if(needSubmit) $('qSubmit').onclick=()=>{
+    let ok=false, txt='';
+    if(q.type==='multi'){const v=[...md.querySelectorAll('.mchk input:checked')].map(x=>+x.value);if(!v.length)return hintEmpty();
+      ok=v.sort().join(',')===[...q.answers].sort().join(','); txt=v.map(i=>q.options[i]).join('／');}
+    if(q.type==='fill'){const raw=$('qFill').value.trim(), n=parseFloat(normNum(raw));if(!raw)return hintEmpty();
+      ok=isFinite(n)&&Math.abs(n-q.num)<=q.tol; txt=raw;}
+    if(q.type==='match'){const v=q.pairs.map((_,i)=>$('qm'+i).value);if(v.some(x=>!x))return hintEmpty();
+      ok=v.every((x,i)=>x===q.pairs[i][1]); txt=q.pairs.map((p,i)=>p[0]+'→'+v[i]).join('、');}
+    if(q.type==='order'){const v=[...$('qAns').children].map(c=>+c.dataset.i);if(v.length<q.items.length)return hintEmpty('把每一個都排進去');
+      ok=v.every((x,i)=>x===i); txt=v.map(i=>q.items[i]).join(' → ');}
+    BT.answer(q.prompt,txt);
+    judge(q,ok,null,txt);
+  };
+}
+function hintEmpty(m){const f=$('qfb');f.className='qfb info';f.textContent=m||'先作答再送出喔。';}
+function chipsHTML(items,hint){
+  return `<div class="opts"><div class="olist" id="qPool">${items.map(o=>`<span class="chip" role="button" tabindex="0" data-i="${o.i}">${esc(o.t)}</span>`).join('')}</div>
+    <div class="ohint">${esc(hint)}</div><div class="olist slots" id="qAns" aria-label="你的排列"></div></div>`;
+}
+function bindChips(){
+  const pool=$('qPool'), ans=$('qAns');
+  const mv=c=>{(c.parentNode===pool?ans:pool).appendChild(c);};
+  md.querySelectorAll('.chip').forEach(c=>{c.onclick=()=>mv(c);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();mv(c);}};});
+}
+function lockInputs(){md.querySelectorAll('.opts button,.opts input,.opts select').forEach(x=>x.disabled=true);md.querySelectorAll('.chip').forEach(c=>{c.onclick=null;c.style.opacity=.6;});}
+function judge(q,ok,pick,txt){
+  const rec=G.answers[q.no]||(G.answers[q.no]={attempts:0,correct:false,points:0,wrong:[]});
+  rec.attempts++; lockInputs();
+  const fb=$('qfb'), foot=$('qFoot');
+  if(ok){
+    rec.correct=true; rec.points=rec.attempts===1?3:rec.attempts===2?2:1; sfx('good');
+    fb.className='qfb ok'; fb.innerHTML=`<b>✓ 答對了！</b>（+${rec.points} 分）<div>${esc(q.explain)}</div>${q.evidence?`<div class="ev">依據：${esc(q.evidence)}</div>`:''}`;
+    const last=G.qIndex>=ST[G.station].steps.length-1;
+    foot.innerHTML=`<button id="qNext">${last?'完成本站 ★':'下一題 ▶'}</button>`;
+    $('qNext').onclick=()=>{G.qIndex++; save(); if(G.qIndex>=ST[G.station].steps.length){closeModal();clearStation(G.station);} else showQuestion();};
+    $('qNext').focus();
   }else{
-    out.innerHTML+='<br><span style="color:var(--warn)">數值不一致，換個次方組合試試</span>';
-    if(logs.expTries===3) aiPush('bot','（第谷）你有沒有試過讓它們的次方「不一樣」？T 和 R 不必用同一個次方。');
-  }
-});
-document.getElementById('t1pred').addEventListener('click',()=>{
-  openModal(`<h2>預測一顆新行星</h2><div class="sub">規律要能預測未知，才算規律</div>
-    <p>天王星的平均軌道半徑 R ＝ <b>19.2 AU</b>。<br>用你找到的規律，它的公轉週期最接近——</p>
-    <div class="opts" style="flex-direction:column">
-      <button data-a="19">約 19 年</button>
-      <button data-a="84">約 84 年</button>
-      <button data-a="369">約 369 年</button>
-      <button data-a="7078">約 7078 年</button>
-    </div>`);
-  md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-    const v=+b.dataset.a;
-    const truth=Math.sqrt(Math.pow(19.2,3)); // ≈84.1
-    closeModal();
-    if(Math.abs(v-truth)/truth<0.08){
-      logs.pred=v;
-      prog.l1=true; markDone(1); unlock(2);
-      toast(`✓ 實際約 ${truth.toFixed(1)} 年——你的規律預測了一顆你沒看過的行星`,true);
-      aiPush('bot','（第谷）我留下了資料，你找到了規律。但規律不等於原因——去「規律」那道門，親眼看看軌道長什麼樣子。');
+    rec.wrong.push(txt); G.hp=Math.max(0,G.hp-1); sfx('bad');
+    const why=q.type==='choice'?q.why[pick]:(q.type==='tf'?q.why:q.whyWrong)||'再想想看。';
+    fb.className='qfb bad'; fb.innerHTML=`<b>✗ 還不對</b>　${heartsHTML()}<div>${esc(why)}</div>`;
+    md.querySelector('.qhead .hearts').outerHTML=heartsHTML();
+    if(G.hp<=0){
+      foot.innerHTML='<button id="qRetry">回去重新觀察</button>';
+      $('qRetry').onclick=()=>{G.hp=3;save();closeModal();const s=ST[G.station];
+        talk([{who:s.npc||'guide',text:'三顆心用完了也沒關係——科學家也是一再回頭看證據。'},{who:s.npc||'guide',text:s.retry}],null,'我去看看');};
     }else{
-      toast('不對喔。回到試算器看看：T 和 R 的哪一種次方組合對每顆行星都一樣？再用它算一次',true);
-    }
-  });
-});
-
-/* ================= 關卡二：POE 與離心率 ================= */
-function openPOE(){
-  openModal(`<h2>先預測，再觀察</h2><div class="sub">POE・預測—觀察—解釋</div>
-    <p>行星從<b>遠日點</b>（離太陽最遠）走到<b>近日點</b>（最近），<br>它的速率會——</p>
-    <div class="opts" style="flex-direction:column">
-      <button data-a="變快">變快</button>
-      <button data-a="變慢">變慢</button>
-      <button data-a="不變">不變</button>
-      <button data-a="先變快再變慢">先變快、再變慢</button>
-    </div>`);
-  md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-    logs.poe={ans:b.dataset.a,why:''};
-    closeModal();
-    toast('預測記下了。看著模型——特別注意它經過太陽附近的那一段',true);
-    if(b.dataset.a!=='變快')
-      aiPush('bot','（AI 老師）你預測「'+b.dataset.a+'」。盯著行星經過近日點的那一小段，再回來告訴我你看到了什麼。');
-  });
-}
-document.getElementById('eSl').addEventListener('input',e=>{
-  const nv=+e.target.value;
-  document.getElementById('eV').textContent=nv.toFixed(2);
-  if(Math.abs(nv-L2.e)>0.01){
-    L2.e=nv; rebuildOrbit();
-    logs.eChanges++;
-    if(logs.eChanges>=2&&!logs.l2tasks[2]){
-      logs.l2tasks[2]=true;
-      setTimeout(()=>{toast('✓ 任務③：形狀變了，等面積的規律沒變');l2CheckClear();},2500);
+      foot.innerHTML='<button id="qHint2" class="ghost">提示</button><button id="qAgain">再試一次</button>';
+      $('qHint2').onclick=()=>{G.hints++;fb.insertAdjacentHTML('beforeend',`<div class="ev">💡 ${esc(q.hint||'')}</div>`);$('qHint2').disabled=true;};
+      $('qAgain').onclick=showQuestion; $('qAgain').focus();
     }
   }
-});
+  save(); renderMap();
+}
+
+/* ================= 石碑拼組＋證書 ================= */
+function openAssembly(){
+  if(Object.keys(G.pieces).length<PIECES.length){toast(`碎片還不夠（${Object.keys(G.pieces).length}／${PIECES.length}）`);return;}
+  const chips=shuffle([...PIECES.map((p,i)=>({t:p.text,i})),...CT.DECOYS.map((t,k)=>({t,i:100+k}))]);
+  openModal(`<div class="qhead"><span class="lv">詮釋整合</span><span class="qno">${esc(CT.STELE_NAME||'定律石碑')}</span></div>
+    <h2 class="qh">把五塊碎片拼回一句完整的${esc(CT.LAW_WORD||'定律')}</h2><div class="sub">小心：裡面混進了兩塊假碎片。</div>
+    ${chipsHTML(chips,'依序點選 ↓（點下方的可以退回）')}<div id="qfb" class="qfb"></div>
+    <div class="foot" id="qFoot"><button id="qLeave" class="ghost">先離開</button><button id="qSubmit">刻上石碑</button></div>`,'quiz');
+  bindChips(); $('qLeave').onclick=closeModal;
+  $('qSubmit').onclick=()=>{
+    const v=[...$('qAns').children].map(c=>+c.dataset.i), txt=[...$('qAns').children].map(c=>c.textContent).join('');
+    if(!v.length) return hintEmpty();
+    G.asmTries++; BT.answer(`拼組${CT.LAW_WORD||'定律'}：把五塊碎片拼回一句完整的${CT.LAW_WORD||'定律'}`,txt);
+    if(v.join(',')==='0,1,2,3,4'){ save(); finishAll(); }
+    else{ sfx('bad'); save(); const f=$('qfb'); f.className='qfb bad';
+      f.innerHTML=v.some(x=>x>=100)?esc(CT.ASM_DECOY_HINT||'有假碎片混進去了。回想各站的重點，哪一塊說錯了？'):'碎片都對，但順序不對。讀讀看：這句話念得通嗎？'; }
+  };
+}
+function finishAll(){
+  G.assembled=true; save(); prog['l'+LEVEL]=true; unlockReflect(); markDone();
+  closeModal(); sfx('win'); steleUpdate(); portal.visible=true; portal.userData.lbl.visible=true; paintPath(); renderMap(); placeHost();
+  toast(`★ 「${C.ROOM_MAP[ROOM.id].door}」完成——石碑上刻好了${CT.LAW_WORD||'定律'}，反思展區已開啟`,true);
+  if(CT.FINAL_AI) aiPush('bot',CT.FINAL_AI);
+  setTimeout(()=>talk(CT.FINAL_TALK,()=>showCertificate(),'領取證書'),900);
+}
+function drawCert(){
+  const K=CT.CERT;
+  const cv=document.createElement('canvas'); cv.width=1200; cv.height=840; const g=cv.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,840); gr.addColorStop(0,'#0d1630'); gr.addColorStop(1,'#1d2a4a'); g.fillStyle=gr; g.fillRect(0,0,1200,840);
+  for(let i=0;i<220;i++){g.fillStyle=`rgba(223,232,255,${Math.random()*0.5})`;g.fillRect(Math.random()*1200,Math.random()*840,1.6,1.6);}
+  g.strokeStyle='#c9a24a'; g.lineWidth=6; g.strokeRect(30,30,1140,780); g.lineWidth=2; g.strokeRect(46,46,1108,748);
+  g.textAlign='center'; g.fillStyle='#c9a24a'; g.font='22px "Noto Sans TC",sans-serif'; g.fillText(K.eyebrow,600,110);
+  g.fillStyle='#ffe3a6'; g.font='700 64px "Noto Serif TC","PMingLiU",serif'; g.fillText(K.title,600,190);
+  const s=C.getStudent()||{}; const who=s.name||(s.id?`${s.cls} 班 ${s.seat} 號`:'探究者');
+  g.fillStyle='#e6eefb'; g.font='30px "Noto Sans TC",sans-serif'; g.fillText(`茲證明　${who}`,600,270);
+  g.font='26px "Noto Sans TC",sans-serif'; g.fillStyle='#cfd8ea'; g.fillText(K.lead,600,320);
+  const fs=Math.min(96,Math.floor(1000/Math.max(4,[...K.big].length*0.9)));
+  g.fillStyle='#ffd27a'; g.shadowColor='#ffd27a'; g.shadowBlur=22; g.font=`700 ${fs}px "Noto Serif TC",serif`; g.fillText(K.big,600,450); g.shadowBlur=0;
+  g.fillStyle='#e6eefb'; g.font='26px "Noto Serif TC",serif'; wrap(g,K.line,960).slice(0,2).forEach((l,i)=>g.fillText(l,600,510+i*36));
+  const sc=score();
+  g.fillStyle='#8ef0b0'; g.font='700 34px "Noto Sans TC",sans-serif'; g.fillText(`稱號：${rankOf(sc)}`,600,600);
+  g.fillStyle='#8ea3c4'; g.font='22px "Noto Sans TC",sans-serif';
+  const d=new Date(); g.fillText(`得分 ${sc}／${MAXSCORE}　${hooks.certStats?hooks.certStats():''}　${d.getFullYear()}／${d.getMonth()+1}／${d.getDate()}`,600,648);
+  g.fillStyle='#c9a24a'; g.font='italic 24px serif'; g.fillText(K.signs[0],370,740); g.fillText(K.signs[1],830,740);
+  g.strokeStyle='#c9a24a'; g.lineWidth=1.5; [[270,470],[730,930]].forEach(([a,b])=>{g.beginPath();g.moveTo(a,705);g.lineTo(b,705);g.stroke();});
+  g.beginPath(); g.arc(600,720,52,0,Math.PI*2); g.strokeStyle='#d8643a'; g.lineWidth=4; g.stroke();
+  g.fillStyle='#d8643a'; g.font=`700 ${[...K.seal].length>2?24:30}px "Noto Serif TC",serif`; g.fillText(K.seal,600,731);
+  return cv;
+}
+function showCertificate(){
+  if(!G.assembled){toast('拼回石碑上的定律之後，就能領取證書');return;}
+  if(!G.certAt){G.certAt=new Date().toISOString();save();}
+  const cv=drawCert(), url=cv.toDataURL('image/png');
+  openModal(`<h2>${esc(CT.CERT.title.replace(/\s/g,''))}</h2><div class="sub">${esc(rankOf(score()))}・${score()}／${MAXSCORE} 分</div><img id="certImg" src="${url}" alt="證書">
+    <div class="foot"><button id="certDl">下載證書</button><button id="certGo">前往反思展區</button><button id="certClose">關閉</button></div>`);
+  $('certDl').onclick=()=>{const a=document.createElement('a');a.href=url;const s=C.getStudent()||{};a.download=`${CT.CERT.title.replace(/\s/g,'')}_${s.id||ROOM.id}.png`;document.body.appendChild(a);a.click();a.remove();};
+  $('certGo').onclick=()=>{closeModal();goto(4);};
+  $('certClose').onclick=closeModal;
+}
 
 /* ================= AI 虛擬教師 ================= */
-const aiPanel=document.getElementById('aiPanel'), aiMsgs=document.getElementById('aiMsgs');
+const aiPanel=$('aiPanel'), aiMsgs=$('aiMsgs');
 const aiHistory=[];
-document.getElementById('aiBtn').addEventListener('click',()=>{
+$('aiBtn').addEventListener('click',()=>{
   aiPanel.style.display=aiPanel.style.display==='flex'?'none':'flex';
   if(aiMsgs.children.length===0) aiPush('sys','AI 老師在此。卡住的時候問我——但我只反問，不給答案。');
 });
-document.getElementById('aiClose').addEventListener('click',()=>aiPanel.style.display='none');
+$('aiClose').addEventListener('click',()=>aiPanel.style.display='none');
 let aiKey='';
-document.getElementById('aiGear').addEventListener('click',()=>{
-  const r=document.getElementById('aiKeyRow');
-  r.style.display=r.style.display==='none'?'block':'none';
-});
-document.getElementById('aiKeySave').addEventListener('click',()=>{
-  aiKey=document.getElementById('aiKeyIn').value.trim();
-  document.getElementById('aiKeyRow').style.display='none';
+$('aiGear').addEventListener('click',()=>{const r=$('aiKeyRow');r.style.display=r.style.display==='none'?'block':'none';});
+$('aiKeySave').addEventListener('click',()=>{
+  aiKey=$('aiKeyIn').value.trim(); $('aiKeyRow').style.display='none';
   aiPush('sys',aiKey?'API Key 已套用——現在可以直接問答了。':'已清除 Key，改用內建引導。');
 });
 function aiPush(role,text){ BT.onAI(role,text);
@@ -1583,283 +1953,284 @@ function aiPush(role,text){ BT.onAI(role,text);
   aiMsgs.appendChild(d); aiMsgs.scrollTop=1e5;
 }
 function stateBrief(){
-  const zn=['入口大廳','關卡一：第谷觀測台（從行星資料歸納 T²/R³）','關卡二：克卜勒橢圓廳（焦點、等面積、近日點速率）','關卡三：牛頓發射場（牛頓大砲、圓軌道、同步軌道）','反思展區'][zone];
-  return `目前區域：${zn}。已抄錄 ${logs.collected.length} 顆行星，試算 ${logs.expTries} 次。POE 答案：${logs.poe?logs.poe.ans:'未答'}，關卡二任務 ${logs.l2tasks.filter(Boolean).length}/4（計算台作答 ${logs.calcTries.length} 次）。發射 ${logs.launches.length} 次（脫離 ${logs.escapes}、墜毀 ${logs.crashes}），燃料 ${logs.fuel}。任務三：${logs.t3tasks.filter(Boolean).length}/3。進度 L1=${prog.l1} L2=${prog.l2} L3=${prog.l3}`;
+  const extra=hooks.brief?hooks.brief():'';
+  if(!inMain()) return `目前在反思展區。總分 ${score()}／${MAXSCORE}，已拼出定律：${G.assembled}。${extra}`;
+  const i=G.station, s=ST[i];
+  const q=s&&taskDone(i)&&!G.cleared.includes(i)?currentQ():null, rec=q?G.answers[q.no]:null;
+  return `目前在第 ${i} 站「${s?s.name:'石碑'}」，任務${s?(taskDone(i)?'已完成':'未完成：'+s.observe):''}。`+
+    (q?`正在作答：「${q.prompt}」（${CT.LEVELS[q.level]}），已錯 ${rec?rec.wrong.length:0} 次，剩 ${G.hp} 顆心。`:'')+
+    `碎片 ${Object.keys(G.pieces).length}/5。${extra}`;
 }
-const fallbackHints={
-  0:['三道門依「觀測→規律→原因」的順序走——這也是科學史真實的順序。'],
-  1:['半徑大的行星週期也大，這一步對。問題是：它們成什麼比例？次方可以不一樣。','R 加倍時，T 有跟著加倍嗎？檢查一次就知道是不是簡單比例。'],
-  2:['盯著行星經過太陽附近的那一段——它的速率變了嗎？','地上的扇形色塊每塊面積相等。連線短的時候，要怎樣才掃得出相同面積？'],
-  3:['你要它繞著地球，就代表引力得剛好當成什麼力？','升高軌道之後，它跑得比較快還是比較慢？先觀察再點火。'],
-  4:['看看你的軌道嘗試圖：脫離和墜毀的那幾條，各是哪個參數出了問題？']
-};
 let aiBusy=false;
 async function askAI(userText,hideUser){
   if(aiBusy) return; aiBusy=true;
-  if(!hideUser) aiPush('user',userText);
-  else aiPush('sys','（正在整理你的學習歷程…）');
-  const typing=document.createElement('div'); typing.className='aim sys'; typing.textContent='思考中…';
-  aiMsgs.appendChild(typing); aiMsgs.scrollTop=1e5;
+  if(!hideUser) aiPush('user',userText); else aiPush('sys','（正在整理你的學習歷程…）');
+  const typingEl=document.createElement('div'); typingEl.className='aim sys'; typingEl.textContent='思考中…';
+  aiMsgs.appendChild(typingEl); aiMsgs.scrollTop=1e5;
   aiHistory.push({role:'user',content:userText});
   try{
     const headers={'Content-Type':'application/json'};
-    if(aiKey){
-      headers['x-api-key']=aiKey;
-      headers['anthropic-version']='2023-06-01';
-      headers['anthropic-dangerous-direct-browser-access']='true';
-    }
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',headers,
-      body:JSON.stringify({
-        model:'claude-sonnet-4-6',max_tokens:1000,
-        system:'你是高中物理 3D 虛擬展間中的 AI 虛擬教師，主題是重力與軌道運動（克卜勒三大定律、萬有引力、牛頓大砲、同步軌道）。嚴格規則：使用繁體中文；蘇格拉底式引導，絕不直接說出答案或規律本身；每次回覆不超過兩句話；以學生目前的處境為素材提問。目前學生狀態：'+stateBrief(),
-        messages:aiHistory.slice(-10)
-      })
-    });
+    if(aiKey){headers['x-api-key']=aiKey;headers['anthropic-version']='2023-06-01';headers['anthropic-dangerous-direct-browser-access']='true';}
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({
+      model:'claude-sonnet-4-6',max_tokens:1000,
+      system:'你是高中物理 3D 虛擬展間中的 AI 虛擬教師。'+ROOM.aiTopic+'嚴格規則：使用繁體中文；蘇格拉底式引導，絕不直接說出答案或規律本身；每次回覆不超過兩句話；以學生目前的處境為素材提問。目前學生狀態：'+stateBrief(),
+      messages:aiHistory.slice(-10)})});
     const data=await res.json();
     const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
     if(!text) throw new Error('empty');
-    typing.remove(); aiPush('bot',text);
-    aiHistory.push({role:'assistant',content:text});
+    typingEl.remove(); aiPush('bot',text); aiHistory.push({role:'assistant',content:text});
   }catch(err){
-    typing.remove();
-    const hs=fallbackHints[zone]||fallbackHints[0];
+    typingEl.remove();
+    const F=CT.FALLBACK;
+    const hs=!inMain()?(F.reflect||['看看你的答題歷程：哪一站錯最多次？當時你是怎麼想的？']):(F[Math.min(G.station,6)]||F[0]);
     aiPush('bot','（離線引導）'+hs[Math.floor(Math.random()*hs.length)]);
-    if(!window.__aiNoticeShown){
-      window.__aiNoticeShown=true;
-      aiPush('sys','目前連不上 AI，改用內建引導。想要真 AI 問答：在 Claude.ai 中開啟本檔，或按右上角 ⚙ 填入自己的 API Key。');
-    }
+    if(!window.__aiNoticeShown){window.__aiNoticeShown=true;aiPush('sys','目前連不上 AI，改用內建引導。想要真 AI 問答：在 Claude.ai 中開啟本檔，或按 ⚙ 填入自己的 API Key。');}
   }
   aiBusy=false;
 }
-function sendAI(){
-  const v=document.getElementById('aiInput').value.trim();
-  if(!v) return;
-  document.getElementById('aiInput').value='';
-  askAI(v);
-}
-document.getElementById('aiForm').addEventListener('submit',e=>{e.preventDefault();sendAI();});
-document.getElementById('aiInput').addEventListener('keydown',e=>{
-  e.stopPropagation();
-  if(e.key==='Enter'){e.preventDefault();sendAI();}
-});
-document.getElementById('aiKeyIn').addEventListener('keydown',e=>{
-  e.stopPropagation();
-  if(e.key==='Enter'){e.preventDefault();document.getElementById('aiKeySave').click();}
-});
-function aiSummary(){
-  const brief=`請根據以下學習歷程，給這位學生 3 句以內的個人化回饋（指出探究行為的亮點與可深化處，仍不直接教答案）：${stateBrief()}`;
-  askAI(brief,true);
-}
+function sendAI(){const v=$('aiInput').value.trim();if(!v)return;$('aiInput').value='';askAI(v);}
+$('aiForm').addEventListener('submit',e=>{e.preventDefault();sendAI();});
+$('aiInput').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendAI();}});
+$('aiKeyIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('aiKeySave').click();}});
+function aiSummary(){askAI(`請根據以下學習歷程，給這位學生 3 句以內的個人化回饋（指出探究行為的亮點與可深化處，仍不直接教答案）：${stateBrief()}　各題作答：${Object.entries(G.answers).map(([n,r])=>`Q${n} ${r.attempts}次${r.correct?'答對':'未對'}`).join('、')}`.slice(0,900),true);}
+
+/* ================= 設定面板 ================= */
+$('gearBtn').addEventListener('click',()=>{const p=$('setPanel');p.style.display=p.style.display==='block'?'none':'block';});
+$('sSound').checked=settings.sound; $('sVol').value=settings.volume; $('sQual').value=settings.quality; $('sCalm').checked=settings.calm;
+$('sSound').onchange=e=>{settings.sound=e.target.checked;ws(SET_KEY,settings);sfx('tick');};
+$('sVol').oninput=e=>{settings.volume=+e.target.value;ws(SET_KEY,settings);};
+$('sQual').onchange=e=>{settings.quality=e.target.value;ws(SET_KEY,settings);applyQuality();};
+$('sCalm').onchange=e=>{settings.calm=e.target.checked;ws(SET_KEY,settings);};
+let confirmReset=false;
+$('sReset').onclick=()=>{ if(!confirmReset){confirmReset=true;$('sReset').textContent='再按一次確認清除';setTimeout(()=>{confirmReset=false;$('sReset').textContent='清除本間進度，重新開始';},3000);return;}
+  G=fresh(); save(); location.reload(); };
 
 /* ================= 控制 ================= */
 const keys={};
+let autoGo=false, started=false;
 addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();
-  if(tag==='input'||tag==='textarea') return;
+  if(tag==='input'||tag==='textarea'||tag==='select') return;
   keys[e.code]=true;
   if(e.code.startsWith('Arrow')) e.preventDefault();
-  if(uiOpen) return;
+  if(uiOpen||!started) return;
+  if(['KeyW','KeyA','KeyS','KeyD'].includes(e.code)) setAuto(false);
   if(e.code==='KeyH') goto(0);
   if(e.code==='KeyE'&&nearInteract) BT.interact(nearInteract);
+  hooks.onKey&&hooks.onKey(e);
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
 let locked=false;
 const isTouch=matchMedia('(pointer: coarse)').matches;
-canvas.addEventListener('click',()=>{if(!isTouch&&!uiOpen)canvas.requestPointerLock();});
+canvas.addEventListener('click',()=>{if(!isTouch&&!uiOpen&&started)canvas.requestPointerLock();});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;});
 addEventListener('mousemove',e=>{
   if(!locked) return;
-  camera.rotation.y-=e.movementX*0.0022;
-  camera.rotation.x-=e.movementY*0.0022;
+  camera.rotation.y-=e.movementX*0.0022; camera.rotation.x-=e.movementY*0.0022;
   camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x));
 });
 let moveTouch=null,lookTouch=null,moveVec={x:0,y:0};
-canvas.addEventListener('touchstart',e=>{
-  for(const t of e.changedTouches){
-    if(t.clientX<innerWidth/2&&!moveTouch)moveTouch={id:t.identifier,x:t.clientX,y:t.clientY};
-    else if(!lookTouch)lookTouch={id:t.identifier,x:t.clientX,y:t.clientY};
-  }
-},{passive:true});
-canvas.addEventListener('touchmove',e=>{
-  for(const t of e.changedTouches){
-    if(moveTouch&&t.identifier===moveTouch.id){
-      moveVec.x=Math.max(-1,Math.min(1,(t.clientX-moveTouch.x)/60));
-      moveVec.y=Math.max(-1,Math.min(1,(t.clientY-moveTouch.y)/60));
-    }
-    if(lookTouch&&t.identifier===lookTouch.id){
-      camera.rotation.y-=(t.clientX-lookTouch.x)*0.005;
-      camera.rotation.x-=(t.clientY-lookTouch.y)*0.005;
-      camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x));
-      lookTouch.x=t.clientX;lookTouch.y=t.clientY;
-    }
-  }
-},{passive:true});
-canvas.addEventListener('touchend',e=>{
-  for(const t of e.changedTouches){
-    if(moveTouch&&t.identifier===moveTouch.id){moveTouch=null;moveVec={x:0,y:0};}
-    if(lookTouch&&t.identifier===lookTouch.id)lookTouch=null;
-  }
-},{passive:true});
-document.getElementById('prompt').addEventListener('click',()=>{if(nearInteract)BT.interact(nearInteract);});
-document.getElementById('prompt').style.pointerEvents='auto';
+canvas.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
+  if(t.clientX<innerWidth/2&&!moveTouch){moveTouch={id:t.identifier,x:t.clientX,y:t.clientY};setAuto(false);}
+  else if(!lookTouch)lookTouch={id:t.identifier,x:t.clientX,y:t.clientY};}},{passive:true});
+canvas.addEventListener('touchmove',e=>{for(const t of e.changedTouches){
+  if(moveTouch&&t.identifier===moveTouch.id){moveVec.x=Math.max(-1,Math.min(1,(t.clientX-moveTouch.x)/60));moveVec.y=Math.max(-1,Math.min(1,(t.clientY-moveTouch.y)/60));}
+  if(lookTouch&&t.identifier===lookTouch.id){camera.rotation.y-=(t.clientX-lookTouch.x)*0.005;camera.rotation.x-=(t.clientY-lookTouch.y)*0.005;
+    camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x));lookTouch.x=t.clientX;lookTouch.y=t.clientY;}}},{passive:true});
+canvas.addEventListener('touchend',e=>{for(const t of e.changedTouches){
+  if(moveTouch&&t.identifier===moveTouch.id){moveTouch=null;moveVec={x:0,y:0};}
+  if(lookTouch&&t.identifier===lookTouch.id)lookTouch=null;}},{passive:true});
+$('prompt').addEventListener('click',()=>{if(nearInteract&&!uiOpen)BT.interact(nearInteract);});
+$('prompt').style.pointerEvents='auto';
+function setAuto(on){autoGo=on;$('autoGo').classList.toggle('on',on);$('autoGo').textContent=on?'停止':'自動前往';}
+$('autoGo').addEventListener('click',()=>{ if(uiOpen) return; setAuto(!autoGo); if(autoGo) BT.emit('NV','autowalk','G'+goalIndex(),true); });
+
+/* ================= 幕／氛圍 ================= */
+let envT=null;
+function setEnvTarget(snap){
+  const A=CT.ACTS[actNow()];
+  envT={top:new THREE.Color(A.top),bot:new THREE.Color(A.bot),fog:new THREE.Color(A.fog),hs:new THREE.Color(A.hemiSky),hg:new THREE.Color(A.hemiGround),sun:new THREE.Color(A.sun),gr:new THREE.Color(A.ground),hemi:A.hemi,sunI:A.sunI,stars:A.stars};
+  if(snap){skyU.top.value.copy(envT.top);skyU.bot.value.copy(envT.bot);scene.fog.color.copy(envT.fog);hemi.color.copy(envT.hs);hemi.groundColor.copy(envT.hg);
+    hemi.intensity=envT.hemi;sunL.color.copy(envT.sun);sunL.intensity=envT.sunI;starMat.opacity=envT.stars;groundMat.color.copy(envT.gr);}
+}
+function envStep(dt){
+  if(!envT||!inMain()) return;
+  const k=settings.calm?1:Math.min(1,dt*0.8);
+  skyU.top.value.lerp(envT.top,k); skyU.bot.value.lerp(envT.bot,k); scene.fog.color.lerp(envT.fog,k);
+  hemi.color.lerp(envT.hs,k); hemi.groundColor.lerp(envT.hg,k); sunL.color.lerp(envT.sun,k); groundMat.color.lerp(envT.gr,k);
+  hemi.intensity+=(envT.hemi-hemi.intensity)*k; sunL.intensity+=(envT.sunI-sunL.intensity)*k; starMat.opacity+=(envT.stars-starMat.opacity)*k;
+  scene.background.copy(skyU.bot.value);
+}
+
+/* ================= 側欄面板 ================= */
+function updatePanels(){
+  const want=(inMain()&&started&&hooks.panel)?hooks.panel():null;
+  (hooks.panels||[]).forEach(id=>{const el=$(id);if(el)el.style.display=(id===want)?'block':'none';});
+  hooks.refreshPanel&&hooks.refreshPanel();
+}
+
+/* ================= 給展間模組的 API ================= */
+const api={THREE,scene,camera,CX,V3,$,esc,C,BT,ROOM,CT,
+  add,addL,mat,labelSprite,boardTex,makeBoardTexture,board,standee,infoBoard,makeNPC,wrap,
+  get G(){return G;}, get R(){return G.r;}, save,toast,talk,openModal,closeModal,md:()=>md,sfx,aiPush,
+  showQuestion,renderMap,updatePanels,taskComplete,setModalCleanup:f=>{modalCleanup=f;},
+  station:()=>G.station, inMain, uiOpen:()=>uiOpen, started:()=>started, settings, shuffle,
+  addCollider:(x,z,r)=>COLLIDERS.push({x,z,r}),
+  isCurrent:(i)=>G.station===i&&!G.cleared.includes(i)};
+hooks=Object.assign({tasks:{}},ROOM.build(api)||{});
+
+/* ================= 互動點 ================= */
+const interactables=[];
+ST.forEach((s,i)=>interactables.push({station:true,x:STOP[i][0],z:STOP[i][1],r:2.6,zone:MAIN,label:()=>stationLabel(i),act:()=>stationAct(i)}));
+interactables.push(
+  {x:()=>npcObjs[HOST].g.position.x-CX,z:()=>npcObjs[HOST].g.position.z,r:2.2,zone:MAIN,label:()=>`與${shortName(HOST)}交談`,act:()=>hostChat(),show:()=>!isStationNpc(HOST)},
+  ...(CT.NPCS||[]).map(n=>({x:n.at[0],z:n.at[1],r:2.0,zone:MAIN,label:()=>`與${shortName(n.who)}交談`,
+    act:()=>{const c=PEOPLE[n.who].chat;talk([{who:n.who,text:typeof c==='function'?c(api):c}]);},show:()=>!isStationNpc(n.who)})),
+  {station:true,x:STELE_PT[0],z:STELE_PT[1],r:2.4,zone:MAIN,label:()=>G.assembled?`閱讀：石碑上的${CT.LAW_WORD||'定律'}`:`回答：把碎片拼回石碑上的${CT.LAW_WORD||'定律'}`,act:()=>G.assembled?showCertificate():(G.station>=ST.length||TEACHER?openAssembly():toast('先蒐集五塊碎片'))},
+  {station:true,x:PORTAL_PT[0],z:PORTAL_PT[1],r:2.6,zone:MAIN,label:()=>'進入：反思展區',act:()=>goto(4),show:()=>G.assembled||TEACHER},
+  {x:4.6,z:24.4,r:1.9,zone:MAIN,label:()=>BT.exitLabel,act:()=>BT.leave()},
+  {x:800-CX,z:0,r:1.9,zone:4,label:()=>'請 AI 老師給我個人回饋',act:aiSummary},
+  {x:800-CX,z:-4,r:1.9,zone:4,label:()=>'反思札記與學習歷程',act:()=>BT.reflect()},
+  {x:800-CX+4,z:-2,r:1.9,zone:4,label:()=>'閱讀：我的證書',act:showCertificate},
+  {x:800-CX,z:8.3,r:1.8,zone:4,label:()=>BT.exitLabel,act:()=>BT.leave()},
+  ...(hooks.interactables||[]).map(it=>Object.assign({zone:MAIN},it))
+);
+function isStationNpc(who){
+  const i=G.station; if(i>=ST.length) return false;
+  const s=ST[i]; if((s.npc||null)!==who) return false;
+  const p=STOP[i], np=npcObjs[who].g.position;
+  return Math.hypot(np.x-CX-p[0],np.z-p[1])<3.5;
+}
+function hostChat(){ const L=CT.HOST_CHAT; talk([{who:HOST,text:L[Math.min(G.assembled?7:G.station,L.length-1)]}]); }
+interactables.forEach(it=>{const fn=it.label;delete it.label;Object.defineProperty(it,'label',{get:fn,enumerable:true});});
+let nearInteract=null;
 
 /* ================= 主迴圈 ================= */
 const clock=new THREE.Clock();
-const zoneEl=document.getElementById('zoneName');
-const zoneNames=['入口大廳','觀測・第谷的觀測台','規律・克卜勒的橢圓廳','原因・牛頓的發射場','反思展區'];
-let secAccum=[];
-
+function goalPos(){return GOALS[goalIndex()];}
+function goalText(){
+  const gi=goalIndex();
+  if(gi>=7) return ['反思展區','進入'];
+  if(gi===6) return [CT.STELE_NAME||'石碑',`拼回${CT.LAW_WORD||'定律'}`];
+  const s=ST[gi];
+  if(G.cleared.includes(gi)) return [s.name,'蒐集碎片'];
+  if(!taskDone(gi)){
+    if(s.task==='talk') return [s.name,'交談'];
+    const d=taskDef(gi); return [s.name,d&&d.what?d.what():'完成任務'];
+  }
+  return [s.name,'回答提問'];
+}
 function animate(){
   requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
-
-  if(!uiOpen){
-    const speed=(keys['ShiftLeft']||keys['ShiftRight'])?11:5.2;
-    const lookSpd=1.9;
+  const rawDt=clock.getDelta(), dt=Math.min(rawDt,0.05), realDt=Math.min(rawDt,0.25), t=clock.elapsedTime;
+  if(!uiOpen&&started){
+    const speed=(keys['ShiftLeft']||keys['ShiftRight'])?11:5.2, lookSpd=1.9;
     if(keys['ArrowLeft'])  camera.rotation.y+=lookSpd*dt;
     if(keys['ArrowRight']) camera.rotation.y-=lookSpd*dt;
     if(keys['ArrowUp'])    camera.rotation.x+=lookSpd*0.8*dt;
     if(keys['ArrowDown'])  camera.rotation.x-=lookSpd*0.8*dt;
     camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x));
     let fw=0,st=0;
-    if(keys['KeyW'])fw+=1; if(keys['KeyS'])fw-=1;
-    if(keys['KeyA'])st-=1; if(keys['KeyD'])st+=1;
+    if(keys['KeyW'])fw+=1; if(keys['KeyS'])fw-=1; if(keys['KeyA'])st-=1; if(keys['KeyD'])st+=1;
     fw+=-moveVec.y; st+=moveVec.x;
     const yaw=camera.rotation.y;
-    // 依目前視角（yaw）計算前進／右移方向：three.js 相機預設看向 -Z
-    // forward = (-sin yaw, 0, -cos yaw)；right = (cos yaw, 0, -sin yaw)
     camera.position.x+=(-Math.sin(yaw)*fw+Math.cos(yaw)*st)*speed*dt;
     camera.position.z+=(-Math.cos(yaw)*fw-Math.sin(yaw)*st)*speed*dt;
+    if(autoGo&&inMain()){
+      const gp=goalPos(), lx=camera.position.x-CX, lz=camera.position.z, dG=Math.hypot(gp[0]-lx,gp[1]-lz);
+      if(dG<1.9){setAuto(false);}
+      else{
+        const seg=SEG[goalIndex()]; let tgt=gp;
+        for(const p of seg){ if(Math.hypot(gp[0]-p[0],gp[1]-p[1])<dG-0.5&&Math.hypot(p[0]-lx,p[1]-lz)>1.0){tgt=p;break;} }
+        const dx=tgt[0]-lx, dz=tgt[1]-lz, L=Math.hypot(dx,dz)||1, want=Math.atan2(-dx,-dz);
+        let dy=want-camera.rotation.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+        camera.rotation.y+=dy*Math.min(1,dt*4); camera.rotation.x*=0.9;
+        camera.position.x+=dx/L*4.6*dt; camera.position.z+=dz/L*4.6*dt;
+      }
+    }
     camera.position.y=1.7;
   }
-
   const px=camera.position.x, pz=camera.position.z;
-  zone=px<100?0:px<300?1:px<500?2:px<700?3:4;
-  zoneEl.textContent=zoneNames[zone];
-  setZoneUI();
-  if(zone===0){const d=Math.hypot(px,pz);if(d>16.4){camera.position.x*=16.4/d;camera.position.z*=16.4/d;}}
-  if(zone===1){const dx=px-200,d=Math.hypot(dx,pz);if(d>10.4){camera.position.x=200+dx/d*10.4;camera.position.z=pz/d*10.4;}}
-  if(zone===2){camera.position.x=Math.max(400-12.5,Math.min(400+12.5,px));camera.position.z=Math.max(-12.5,Math.min(12.5,pz));}
-  if(zone===3){const dx=px-600,d=Math.hypot(dx,pz);if(d>12.4){camera.position.x=600+dx/d*12.4;camera.position.z=pz/d*12.4;}}
-  if(zone===4){camera.position.x=Math.max(800-8.4,Math.min(800+8.4,px));camera.position.z=Math.max(-8.4,Math.min(8.4,pz));}
+  zone=px<500?MAIN:4;
+  if(inMain()){
+    let lx=px-CX, lz=pz; const d=Math.hypot(lx,lz); if(d>29){lx*=29/d;lz*=29/d;}
+    for(const c of COLLIDERS){const dx=lx-c.x,dz=lz-c.z,dd=Math.hypot(dx,dz);if(dd<c.r&&dd>0.001){lx=c.x+dx/dd*c.r;lz=c.z+dz/dd*c.r;}}
+    camera.position.x=CX+lx; camera.position.z=lz;
+  }else{camera.position.x=Math.max(800-8.4,Math.min(800+8.4,px));camera.position.z=Math.max(-8.4,Math.min(8.4,pz));}
 
-  /* 大廳行星弧線 */
-  if(window.__hallPlanet){
-    const a=t*0.25;
-    window.__hallPlanet.position.set(Math.cos(a)*10,6.5+Math.sin(a*1.7)*1.2,Math.sin(a)*10-2);
-    const tr=window.__hallTrail;
-    tr.pts.push(window.__hallPlanet.position.clone()); if(tr.pts.length>40)tr.pts.shift();
-    tr.line.geometry.setFromPoints(tr.pts);
+  envStep(dt);
+  const calm=settings.calm;
+  if(hooks.update) hooks.update(dt,t,realDt);
+  if(inMain()&&started){
+    const gp=goalPos();
+    marker.position.set(CX+gp[0],(calm?3.2:3.2+Math.sin(t*2)*0.12),gp[1]);
+    marker.userData.o.rotation.y=t*1.2;
+    marker.visible=Math.hypot(gp[0]-(px-CX),gp[1]-pz)>1.6;
+  }else marker.visible=false;
+  portal.userData.disc.rotation.z=t*0.6;
+  Object.values(pieceObj).forEach(o=>{if(o.visible){o.userData.ring.rotation.y=t*1.5;o.position.y=1.7+(calm?0:Math.sin(t*2.2)*0.12);}});
+  Object.values(npcObjs).forEach(({g:n})=>{const dx=px-n.position.x,dz=pz-n.position.z;if(Math.hypot(dx,dz)<7){const want=Math.atan2(dx,dz);let d=want-n.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.rotation.y+=d*Math.min(1,dt*3);}});
+  if(started&&inMain()&&G.station<ST.length&&!G.seen.includes(G.station)){
+    const p=STOP[G.station]; if(Math.hypot(p[0]-(px-CX),p[1]-pz)<9){G.seen.push(G.station);save();banner(G.station);setEnvTarget(false);}
   }
-
-  /* 關卡二：行星運動＋掃面扇形 */
-  if(L2.ready){
-    const r=L2.a*(1-L2.e*L2.e)/(1+L2.e*Math.cos(L2.nu));
-    L2.nu=(L2.nu+L2.h/(r*r)*dt)%(Math.PI*2);
-    const p=planetLocal(L2.nu);
-    L2.planet.position.copy(p);
-    if(zone===2){
-      // 速率顯示
-      const v=L2.h/r, bars=Math.max(1,Math.min(8,Math.round(v*2.2)));
-      document.getElementById('vBar').textContent='▮'.repeat(bars);
-      // 扇形累積
-      secAccum.push(p.clone());
-      L2.secT+=dt;
-      if(L2.secT>1.4&&secAccum.length>3){
-        L2.secT=0;
-        const focus=V3(L2.a*L2.e,0,0);
-        const verts=[]; 
-        for(let i=0;i<secAccum.length-1;i++){
-          verts.push(focus.x,0.01,focus.z,
-                     secAccum[i].x,0.01,secAccum[i].z,
-                     secAccum[i+1].x,0.01,secAccum[i+1].z);
-        }
-        const geo=new THREE.BufferGeometry();
-        geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(verts),3));
-        const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({
-          color:L2.secColor%2?0x8fb8ff:0xffd27a,transparent:true,opacity:0.22,side:THREE.DoubleSide}));
-        L2.orbitG.add(mesh); L2.sectors.push(mesh); L2.secColor++;
-        if(L2.sectors.length>10){const old=L2.sectors.shift();L2.orbitG.remove(old);}
-        secAccum=[secAccum[secAccum.length-1]];
-      }
-      // 近日點觀察：POE 作答後、面向軌道模型，且行星在近日點弧段
-      const nuN=((L2.nu%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
-      if(logs.poe&&!uiOpen&&Math.cos(camera.rotation.y)>0.6&&(nuN<0.5||nuN>Math.PI*2-0.5)){
-        L2.periTimer+=dt;
-        if(L2.periTimer>0.3&&!logs.l2tasks[1]){
-          logs.l2tasks[1]=true;
-          toast('✓ 任務②：你看到了——它在近日點衝得最快');
-          aiPush('bot','（克卜勒）你注意到它剛剛加速了嗎？你覺得，是什麼推了它一把？');
-          l2CheckClear();
-        }
-      }else L2.periTimer=0;
-    }else secAccum.length=0;
+  if(started&&inMain()){
+    const gp=goalPos(), dx=gp[0]-(px-CX), dz=gp[1]-pz, dist=Math.hypot(dx,dz);
+    const fx=-Math.sin(camera.rotation.y), fz=-Math.cos(camera.rotation.y);
+    const ang=Math.atan2(fx*dz-fz*dx,fx*dx+fz*dz);
+    $('cArr').style.transform=`rotate(${(ang*180/Math.PI).toFixed(0)}deg)`;
+    const [nm,what]=goalText();
+    const txt=`下一站 <b>${esc(nm)}</b>・${esc(what)}・${dist.toFixed(0)} 公尺`;
+    if($('cTxt').dataset.v!==txt){$('cTxt').innerHTML=txt;$('cTxt').dataset.v=txt;}
   }
-
-  /* 關卡三：軌道模擬 */
-  if(T3.flying){
-    const sub=4, h=dt/sub;
-    for(let s=0;s<sub;s++){
-      const r=Math.hypot(T3.pos.x,T3.pos.y);
-      const acc=-MU/(r*r*r);
-      T3.vel.x+=acc*T3.pos.x*h; T3.vel.y+=acc*T3.pos.y*h;
-      T3.pos.x+=T3.vel.x*h; T3.pos.y+=T3.vel.y*h;
-    }
-    const r=Math.hypot(T3.pos.x,T3.pos.y);
-    T3.ball.position.set(EARTH.x+T3.pos.x,EARTH.y+T3.pos.y,EARTH.z);
-    const ang=Math.atan2(T3.pos.y,T3.pos.x);
-    let dAng=ang-T3.lastAng;
-    if(dAng>Math.PI)dAng-=Math.PI*2; if(dAng<-Math.PI)dAng+=Math.PI*2;
-    T3.swept+=Math.abs(dAng); T3.lastAng=ang;
-    T3.trailPts.push(V3(EARTH.x+T3.pos.x,EARTH.y+T3.pos.y,EARTH.z));
-    if(T3.trailPts.length>700)T3.trailPts.shift();
-    if(T3.trailPts.length%4===0){
-      if(T3.trailLine)scene.remove(T3.trailLine);
-      T3.trailLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(T3.trailPts),
-        new THREE.LineBasicMaterial({color:0xff9a5c,transparent:true,opacity:0.8}));
-      scene.add(T3.trailLine);
-    }
-    if(r<EARTH.r+0.08){
-      logs.crashes++; toast('墜毀——速率不夠，墜落追上了地面');
-      endFlight('墜毀');
-    }else if(r>13){
-      logs.escapes++; toast('它飛出去了——超過脫離速度，不會回來了');
-      if(logs.escapes===2) aiPush('bot','（牛頓）你已經超過脫離速度了。在放棄之前先想一件事：要它「繞」著地球，引力得剛好當成什麼力？');
-      endFlight('脫離');
-    }else if(T3.swept>Math.PI*2.05){
-      t3Check();
-      T3.swept=0; // 繼續繞，但只判定一次一圈
-    }
+  nearInteract=null; let best=1e9;
+  if(started) for(const it of interactables){
+    if(it.zone!==zone) continue; if(it.show&&!it.show()) continue;
+    const ix=CX+(typeof it.x==='function'?it.x():it.x), iz=typeof it.z==='function'?it.z():it.z;
+    const d=Math.hypot(px-ix,pz-iz), pri=d-(it.station?1.2:0);
+    if(d<it.r&&pri<best){best=pri;nearInteract=it;}
   }
-
-  /* 互動提示 */
-  nearInteract=null;
-  for(const it of interactables){
-    if(it.zone!==zone) continue;
-    if(Math.hypot(px-it.x,pz-it.z)<it.r){nearInteract=it;break;}
-  }
-  const pr=document.getElementById('prompt');
-  if(nearInteract&&!uiOpen){pr.style.display='block';pr.textContent='按 E：'+nearInteract.label;}
+  const pr=$('prompt');
+  if(nearInteract&&!uiOpen){const s=(isTouch?'點這裡：':'按 E：')+nearInteract.label;pr.style.display='block';if(pr.textContent!==s)pr.textContent=s;}
   else pr.style.display='none';
-
   renderer.render(scene,camera);
 }
 
 /* ================= 啟動 ================= */
-document.getElementById('startBtn').addEventListener('click',()=>{
-  document.getElementById('intro').classList.add('hide');
-  goto(0);
-  setTimeout(()=>toast('「你眼前的這條路徑，人類花了兩千年才弄懂它的形狀。今天你要走一遍他們走過的路。」',true),700);
+function begin(resume){
+  if(resume){const g=loadSaved();if(g)G=g;}
+  else{const keepSid=sid();G=fresh();G.sid=keepSid;}
+  save();
+  if(G.assembled){prog['l'+LEVEL]=true;unlockReflect();markDone();}
+  placeHost(); paintPath(); piecesVisible(); renderMap(); renderTray(); steleUpdate();
+  ST.forEach((_,i)=>refreshBoard(i));
+  portal.visible=G.assembled||TEACHER; portal.userData.lbl.visible=portal.visible;
+  setEnvTarget(true);
+  $('gearBtn').style.display='block';
+  started=true; goto(MAIN);
+  hooks.onBegin&&hooks.onBegin(resume);
+  if(G.station===0&&!G.tasks.talk0){ setTimeout(()=>{banner(0);if(!G.seen.includes(0))G.seen.push(0);toast(CT.START_TOAST,true);},600); }
+  else toast(`歡迎回來——目前在第 ${G.station} 站`,true);
   if(!isTouch) canvas.requestPointerLock();
+}
+$('startBtn').addEventListener('click',()=>{
+  $('intro').classList.add('hide');
+  const g=loadSaved();
+  if(g&&(g.station>0||g.assembled)){
+    openModal(`<h2>繼續上次的旅程？</h2><div class="sub">這台裝置上有你在本間的進度</div>
+      <p>上次走到第 ${g.station} 站${g.assembled?'（已拼出定律）':''}，得分 ${Object.values(g.answers).reduce((a,r)=>a+(r.points||0),0)}。</p>
+      <div class="foot"><button id="rsNo">重新開始</button><button id="rsYes">繼續</button></div>`,'quiz');
+    $('rsYes').onclick=()=>{closeModal();begin(true);};
+    $('rsNo').onclick=()=>{closeModal();begin(false);};
+  }else begin(false);
 });
-addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-});
-goto(0);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyQuality();});
+camera.position.set(CX+11,6,24); camera.lookAt(CX,1.5,0);
+setEnvTarget(true); paintPath(); portal.visible=false; portal.userData.lbl.visible=false; renderMap(); renderTray(); placeHost();
+window.__avpl={get G(){return G;},ST,Q,goto,tpStation,stationAct,openAssembly,showCertificate,hooks,closeModal,updatePanels,isOpen:()=>uiOpen,mode:()=>modalMode,
+  debugTask:(name)=>hooks.debug&&hooks.debug(name)};
 animate();
 })();
+
 </script>
 </body>
 </html>
