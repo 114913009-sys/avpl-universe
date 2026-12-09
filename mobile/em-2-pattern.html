@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>規律・走進磁場｜AVPL遨遊宇宙</title>
+<style>
+  :root{
+    --ink:#e6eefb; --ink-dim:#8ea3c4;
+    --panel:rgba(10,16,32,.82); --line:rgba(120,170,255,.22);
+    --field:#5fd8ff; --copper:#ffb35c; --ok:#8ef0b0; --warn:#ff9a7a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#070a14;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
+  #scene{position:fixed;inset:0;display:block}
+  button{font-family:inherit}
+
+  /* ---------- 開場 ---------- */
+  #intro{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#101a33 0%,#070a14 70%);
+    display:flex;align-items:center;justify-content:center;z-index:60;transition:opacity .5s}
+  #intro.hide{opacity:0;pointer-events:none}
+  .intro-card{max-width:560px;width:calc(100% - 44px);border:1px solid var(--line);
+    background:var(--panel);backdrop-filter:blur(8px);padding:32px 36px 26px;border-radius:4px;
+    max-height:92vh;overflow:auto}
+  .eyebrow{font-size:12px;letter-spacing:.35em;color:var(--field);margin-bottom:12px}
+  .intro-card h1{font-family:"Noto Serif TC","PMingLiU",serif;font-weight:700;font-size:30px;letter-spacing:.06em;margin-bottom:4px}
+  .intro-card h2{font-size:14px;font-weight:400;color:var(--ink-dim);margin-bottom:18px;letter-spacing:.08em}
+  .ctrl-list{border-top:1px solid var(--line);padding-top:14px;margin-bottom:18px}
+  .ctrl-row{display:flex;gap:12px;align-items:baseline;font-size:13.5px;margin-bottom:8px}
+  .key{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--copper);
+    border:1px solid rgba(255,179,92,.4);border-radius:3px;padding:2px 7px;min-width:96px;text-align:center}
+  #startBtn{width:100%;padding:12px;font-size:16px;letter-spacing:.25em;cursor:pointer;
+    background:transparent;color:var(--field);border:1px solid var(--field);border-radius:3px;transition:.2s}
+  #startBtn:hover{background:var(--field);color:#06121e}
+  .intro-note{font-size:12px;color:var(--ink-dim);margin-top:12px;line-height:1.7}
+
+  /* ---------- HUD 通用 ---------- */
+  .hud{position:fixed;z-index:20;pointer-events:none}
+  .hud .clickable, .hud button{pointer-events:auto}
+  #zoneTag{top:16px;left:16px;border-left:2px solid var(--copper);padding:4px 12px;background:var(--panel);font-size:12px;letter-spacing:.1em}
+  #zoneTag b{display:block;font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:.14em;color:var(--copper)}
+
+  /* 任務地圖 */
+  #map{top:78px;left:16px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;width:236px}
+  #map h3{font-size:11px;letter-spacing:.3em;color:var(--ink-dim);margin-bottom:8px}
+  .mrow{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}
+  .mrow .st{width:16px;text-align:center}
+  .mrow .nm{flex:1;color:var(--ink-dim)}
+  .mrow.open .nm{color:var(--ink)}
+  .mrow button{font-size:11px;padding:2px 8px;background:transparent;border:1px solid var(--line);
+    color:var(--field);border-radius:3px;cursor:pointer}
+  .mrow button:disabled{opacity:.3;cursor:default}
+  #unlockAll{font-size:11px;color:var(--ink-dim);background:none;border:none;cursor:pointer;
+    text-decoration:underline;margin-top:4px}
+
+  #currentState{top:16px;right:16px;background:var(--panel);border:1px solid var(--line);border-radius:4px;
+    padding:8px 13px;font-size:12.5px;text-align:right;display:none}
+  #currentState b{color:var(--copper)}
+
+  /* 磁針儀表 */
+  #dialWrap{bottom:18px;left:50%;transform:translateX(-50%);text-align:center}
+  #dial{width:106px;height:106px;display:block;margin:0 auto}
+  #dialLabel{font-size:10.5px;letter-spacing:.22em;color:var(--ink-dim);margin-top:4px}
+
+  #toast{bottom:150px;left:50%;transform:translateX(-50%);background:var(--panel);
+    border:1px solid var(--ok);color:var(--ok);border-radius:3px;padding:8px 20px;font-size:14px;
+    letter-spacing:.1em;opacity:0;transition:opacity .35s;max-width:80vw;text-align:center}
+  #toast.show{opacity:1}
+  #prompt{bottom:210px;left:50%;transform:translateX(-50%);background:var(--panel);
+    border:1px solid var(--copper);color:var(--copper);border-radius:3px;padding:7px 18px;font-size:14px;
+    letter-spacing:.1em;display:none}
+
+  #flipBtn{position:fixed;bottom:22px;right:20px;z-index:25;cursor:pointer;display:none;
+    background:var(--panel);border:1px solid var(--copper);color:var(--copper);border-radius:3px;
+    padding:11px 16px;font-size:13.5px;letter-spacing:.12em}
+  #flipBtn:active{background:var(--copper);color:#06121e}
+
+  /* ---------- 關卡側欄面板 ---------- */
+  .sidePanel{position:fixed;right:16px;top:78px;z-index:22;width:270px;background:var(--panel);
+    border:1px solid var(--line);border-radius:4px;padding:13px 15px;display:none}
+  .sidePanel h3{font-size:12px;letter-spacing:.25em;color:var(--field);margin-bottom:10px}
+  .sidePanel .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px;gap:8px}
+  .sidePanel .row label{color:var(--ink-dim)}
+  .sidePanel button{background:transparent;border:1px solid var(--line);color:var(--ink);
+    border-radius:3px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+  .sidePanel button.primary{border-color:var(--copper);color:var(--copper)}
+  .sidePanel button.primary:active{background:var(--copper);color:#06121e}
+  .sidePanel button:disabled{opacity:.35;cursor:default}
+  .sidePanel input[type=range]{width:110px}
+  .records{max-height:150px;overflow:auto;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;
+    font-size:12px;line-height:1.7;color:var(--ink-dim)}
+  .records b{color:var(--ink)}
+  .budget{height:8px;background:#122036;border-radius:4px;overflow:hidden;margin:4px 0 8px}
+  .budget i{display:block;height:100%;background:linear-gradient(90deg,#ffb35c,#ff8a5c);transition:width .3s}
+  .readout{font-size:13px;color:var(--ink);margin-bottom:6px}
+
+  /* ---------- 模態框 ---------- */
+  #modalBack{position:fixed;inset:0;background:rgba(5,8,16,.72);z-index:50;display:none;
+    align-items:center;justify-content:center}
+  #modal{max-width:480px;width:calc(100% - 44px);background:var(--panel);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:5px;padding:26px 28px;max-height:88vh;overflow:auto}
+  #modal h2{font-family:"Noto Serif TC",serif;font-size:20px;letter-spacing:.1em;color:var(--copper);margin-bottom:6px}
+  #modal .sub{font-size:12px;color:var(--ink-dim);margin-bottom:14px;letter-spacing:.06em}
+  #modal p{font-size:14.5px;line-height:1.85;margin-bottom:12px}
+  #modal .opts{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+  #modal .opts button{flex:1 1 40%;padding:10px;background:transparent;border:1px solid var(--field);
+    color:var(--field);border-radius:3px;font-size:15px;cursor:pointer;letter-spacing:.15em}
+  #modal .opts button:hover{background:var(--field);color:#06121e}
+  #modal textarea{width:100%;background:#0a1224;border:1px solid var(--line);border-radius:3px;
+    color:var(--ink);padding:8px;font-size:14px;font-family:inherit;resize:vertical;min-height:60px}
+  #modal .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+  #modal .foot button{padding:8px 20px;background:transparent;border:1px solid var(--copper);
+    color:var(--copper);border-radius:3px;font-size:14px;cursor:pointer;letter-spacing:.12em}
+  #modal canvas{display:block;margin:8px auto;background:#0a1224;border-radius:4px}
+
+  /* ---------- AI 老師 ---------- */
+  #aiBtn{position:fixed;bottom:22px;right:150px;z-index:25;cursor:pointer;
+    background:var(--panel);border:1px solid var(--field);color:var(--field);border-radius:3px;
+    padding:11px 16px;font-size:13.5px;letter-spacing:.12em}
+  #aiPanel{position:fixed;bottom:70px;right:20px;z-index:45;width:320px;max-width:calc(100vw - 40px);
+    background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--field);border-radius:5px;
+    display:none;flex-direction:column;overflow:hidden}
+  #aiPanel header{padding:9px 14px;font-size:12px;letter-spacing:.25em;color:var(--field);
+    border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+  #aiPanel header button{background:none;border:none;color:var(--ink-dim);cursor:pointer;font-size:14px}
+  #aiMsgs{height:230px;overflow:auto;padding:12px;font-size:13.5px;line-height:1.75}
+  .aim{margin-bottom:10px;max-width:92%}
+  .aim.user{margin-left:auto;text-align:right;color:var(--copper)}
+  .aim.bot{color:var(--ink)}
+  .aim.sys{color:var(--ink-dim);font-size:12px}
+  #aiForm{display:flex;border-top:1px solid var(--line)}
+  #aiInput{flex:1;background:transparent;border:none;color:var(--ink);padding:10px 12px;font-size:14px;font-family:inherit}
+  #aiInput:focus{outline:none}
+  #aiSend{background:none;border:none;color:var(--field);padding:0 14px;cursor:pointer;font-size:14px}
+
+  @media (max-width:680px){
+    #map{width:190px;font-size:12px}
+    .sidePanel{width:230px;top:auto;bottom:150px}
+    #aiBtn{right:130px}
+  }
+/* 提示訊息需顯示在對話框之上（例如 POE 理由不足時的提醒） */
+#toast{position:fixed;z-index:95!important;pointer-events:none}
+/* 任務燈號：完成即亮綠燈 */
+.tk{display:flex;gap:8px;align-items:flex-start;margin-top:5px;transition:color .3s}
+.tk .lamp{flex:0 0 11px;height:11px;margin-top:4px;border-radius:50%;background:#2c2c3c;border:1px solid #6a6a80;transition:all .3s}
+.tk.done{color:#8ef0b0}
+.tk.done .lamp{background:#3ddc84;border-color:#3ddc84;box-shadow:0 0 8px #3ddc84,0 0 2px #fff inset}
+/* ================= v2：天堡夜巡版新增樣式 ================= */
+#compass{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:21;display:none;align-items:center;gap:10px;
+  background:var(--panel);border:1px solid rgba(255,210,122,.45);border-radius:18px;padding:5px 8px 5px 12px;font-size:13px;letter-spacing:.05em;max-width:calc(100vw - 32px)}
+#compass .arr{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;color:var(--gold);font-size:17px;transition:transform .15s}
+#compass .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#compass .txt b{color:var(--gold);font-weight:600}
+#compass button{font-size:12px;padding:3px 10px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;white-space:nowrap}
+#compass button.on{background:var(--gold);color:#141005}
+#banner{position:fixed;top:24%;left:50%;transform:translateX(-50%);z-index:30;text-align:center;pointer-events:none;opacity:0;transition:opacity .7s}
+#banner.show{opacity:1}
+#banner .act{font-size:13px;letter-spacing:.4em;color:var(--ink-dim)}
+#banner .nm{font-family:"Noto Serif TC","PMingLiU",serif;font-size:40px;letter-spacing:.3em;color:var(--gold);text-shadow:0 0 24px rgba(255,210,122,.55);margin:6px 0}
+#banner .lb{font-size:14px;letter-spacing:.2em;color:#dfe8f2}
+#tray{position:fixed;left:16px;bottom:22px;z-index:20;display:none;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+#tray .tl{font-size:11px;letter-spacing:.2em;color:var(--ink-dim);margin-right:4px}
+#tray .slot{width:30px;height:30px;border-radius:50%;border:1px dashed #4a5878;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-size:16px;color:#4a5878}
+#tray .slot.on{border:1px solid var(--gold);color:#141005;background:radial-gradient(circle,#fff3c8,#ffd27a 60%,#c99a3a);box-shadow:0 0 10px rgba(255,210,122,.7)}
+#gearBtn{position:fixed;top:16px;right:16px;z-index:26;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:50%;width:36px;height:36px;font-size:17px;cursor:pointer;display:none}
+#setPanel{position:fixed;top:58px;right:16px;z-index:46;width:240px;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:5px;padding:12px 14px;display:none;font-size:13px}
+#setPanel h3{font-size:12px;letter-spacing:.25em;color:var(--field);margin-bottom:10px}
+#setPanel .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px}
+#setPanel select{background:#0a1224;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:3px}
+#setPanel .note{font-size:11px;color:var(--ink-dim);line-height:1.6;margin-top:6px}
+#stList{border-top:1px solid var(--line);margin:4px 0 6px;padding-top:6px}
+#stList .srow{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:4px;color:var(--ink-dim)}
+#stList .srow.cur{color:var(--gold)} #stList .srow.done{color:var(--ink)}
+#stList .srow .st{width:16px;text-align:center}
+#stList .srow .nm{flex:1}
+#stList .srow button{font-size:10.5px;padding:1px 7px;background:transparent;border:1px solid var(--line);color:var(--field);border-radius:3px;cursor:pointer}
+#stList .srow button:disabled{opacity:.3;cursor:default}
+.sidePanel .pcol{float:right;font-size:11px;padding:1px 7px}
+.sidePanel.min > :not(h3){display:none}
+.vchart{display:block;width:100%;height:120px;margin-top:6px;background:#0a1224;border-radius:3px}
+.sidePanel{max-height:calc(100vh - 170px)}
+.mini{font-size:11.5px;color:var(--ink-dim);line-height:1.6;margin:4px 0}
+#modal canvas.game{width:100%;height:auto;border:1px solid var(--line);display:block}
+.grow{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13.5px}
+.grow input[type=range]{flex:1}
+.grow b{min-width:64px;text-align:right}
+.lockNote{font-size:11.5px;color:var(--warn);margin:4px 0}
+/* 對話框模式 */
+#modalBack.rpgMode{align-items:flex-end;background:rgba(4,6,12,.35)}
+#modalBack.rpgMode #modal{max-width:760px;margin-bottom:26px;padding:16px 18px}
+.rpg{display:flex;gap:16px;align-items:flex-start}
+.rpg .face{flex:0 0 74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-size:34px;color:#141005;
+  background:radial-gradient(circle at 35% 30%,#fff6dc,var(--c) 70%);box-shadow:0 0 0 3px rgba(255,255,255,.15),0 0 18px var(--c)}
+.rpg .rtxt{flex:1;min-width:0}
+.rpg h2{margin-bottom:0!important;font-size:18px!important}
+.rpg p{min-height:3.6em;margin:8px 0 4px!important}
+.rpg .foot{align-items:center}
+.rpg .cnt{font-size:11px;color:var(--ink-dim);margin-right:auto}
+/* 題目 */
+#modalBack.quiz #modal,#modalBack.game #modal{max-width:620px}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;color:var(--ink-dim)}
+.qhead .lv{border:1px solid var(--field);color:var(--field);border-radius:10px;padding:1px 9px;letter-spacing:.1em}
+.qhead .qno{flex:1}
+.hearts{color:#ff7a8c;letter-spacing:.15em;font-size:15px}
+#modal h2.qh{font-family:"Noto Sans TC",sans-serif;font-size:17px;line-height:1.7;letter-spacing:.03em;color:var(--ink);margin-bottom:8px}
+#modal .opts.col{flex-direction:column}
+#modal .opts button:disabled{opacity:.45;cursor:default;background:transparent;color:var(--field)}
+#modal .opts button.pick{background:var(--field);color:#0a1020;opacity:1}
+.mchk{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:3px;padding:8px 10px;font-size:14.5px;cursor:pointer}
+.mchk input{margin-top:5px}
+.opts.fill{align-items:center}
+.opts.fill input{flex:0 0 160px;background:#0a1224;border:1px solid var(--field);border-radius:3px;color:var(--ink);padding:8px;font-size:16px;font-family:inherit}
+.opts .unit{color:var(--ink-dim);font-size:14px}
+.mrowq{display:flex;align-items:center;gap:10px;font-size:14.5px}
+.mrowq span{width:70px}
+.mrowq select{flex:1;background:#0a1224;color:var(--ink);border:1px solid var(--field);border-radius:3px;padding:6px;font-size:14px}
+.olist{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;width:100%;padding:6px;border-radius:4px}
+.olist.slots{border:1px dashed var(--gold);background:rgba(255,210,122,.05)}
+.chip{border:1px solid var(--field);color:var(--field);border-radius:16px;padding:6px 14px;font-size:14.5px;cursor:pointer;user-select:none}
+.olist.slots .chip{border-color:var(--gold);color:var(--gold)}
+.chip:focus{outline:2px solid var(--gold)}
+.ohint{font-size:11.5px;color:var(--ink-dim);width:100%}
+.qfb{font-size:14px;line-height:1.8;margin-top:8px;border-radius:4px;display:none}
+.qfb.ok,.qfb.bad,.qfb.info{display:block;padding:9px 12px}
+.qfb.ok{border:1px solid var(--ok);background:rgba(142,240,176,.07)}
+.qfb.bad{border:1px solid var(--warn);background:rgba(255,154,122,.07)}
+.qfb.info{border:1px solid var(--line)}
+.qfb .ev{font-size:12.5px;color:var(--ink-dim);margin-top:4px}
+#modal .foot button.ghost{border-color:var(--line);color:var(--ink-dim)}
+#hunt{width:100%;height:auto;cursor:crosshair;border:1px solid var(--line)}
+.nights{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.nights button{flex:1;padding:6px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:3px;cursor:pointer;font-size:13px}
+.nights button.on{border-color:var(--gold);color:var(--gold);background:rgba(255,210,122,.1)}
+#certImg{width:100%;border-radius:4px;display:block;margin:6px 0}
+#map h3.clickable{cursor:pointer;pointer-events:auto}
+#map.min > :not(h3){display:none!important}
+#map.min{padding-bottom:4px}
+@media (max-width:680px){
+  #zoneTag{display:none}
+  #map{top:84px}
+  #toast{bottom:auto!important;top:122px}
+  #modalBack.rpgMode #modal{margin-bottom:8px}
+  .rpg{gap:10px}
+  #banner .nm{font-size:28px}
+  #compass{top:40px;font-size:12px}
+  .rpg .face{flex-basis:52px;height:52px;font-size:24px}
+}
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body class="mobile-room">
+<canvas id="scene"></canvas>
+
+<div id="intro">
+  <div class="intro-card">
+    <div class="eyebrow">電流磁效應・第 2 間</div>
+    <h1>規律・走進磁場</h1>
+    <h2></h2>
+    <div class="ctrl-list avpl-mobile-help">
+      <div class="ctrl-row"><span class="key">移動</span><span>按住左側方向鍵，前進、後退或左右平移。</span></div>
+      <div class="ctrl-row"><span class="key">視角</span><span>按住右側方向鍵，抬頭、低頭或左右轉向。也可以拖動畫面。</span></div>
+      <div class="ctrl-row"><span class="key">互動</span><span>靠近人物或展品時，點選畫面上的提示。</span></div>
+      <div class="ctrl-row"><span class="key">任務</span><span>可點「自動前往」，或從任務地圖查看進度。</span></div>
+    </div>
+    <div class="ctrl-list avpl-desktop-help">
+      <div class="ctrl-row"><span class="key">W A S D</span><span>移動（Shift 快跑）</span></div>
+      <div class="ctrl-row"><span class="key">↑↓←→／滑鼠</span><span>轉動視角（點畫面鎖定、Esc 解鎖）</span></div>
+      <div class="ctrl-row"><span class="key">E</span><span>互動（靠近人物、展板、發光處時）</span></div>
+      <div class="ctrl-row"><span class="key">上方羅盤</span><span>指出下一站；按「自動前往」會自己走過去</span></div>
+      <div class="ctrl-row"><span class="key">H</span><span>回到入口大廳</span></div>
+    </div>
+    <button id="startBtn">進 入 展 間</button>
+    <div class="intro-note"></div>
+  </div>
+</div>
+
+<div class="hud" id="zoneTag">目前區域<b id="zoneName">天堡</b></div>
+
+<div class="hud" id="map">
+  <h3>任務地圖</h3>
+  <div class="mrow open" id="m2"><span class="st">○</span><span class="nm">規律・走進磁場</span><button data-z="2">起點</button></div>
+  <div id="stList"></div>
+  <div class="mrow" id="m4"><span class="st">🔒</span><span class="nm">反思展區</span><button data-z="4" disabled>前往</button></div>
+  <button id="unlockAll" class="clickable">示範用：解鎖全部</button>
+</div>
+
+<div id="compass" data-bt-skip><span class="arr" id="cArr">▲</span><span class="txt" id="cTxt">—</span><button id="autoGo">自動前往</button></div>
+<div id="banner"><div class="act" id="bAct"></div><div class="nm" id="bName"></div><div class="lb" id="bLabel"></div></div>
+<div id="tray"><span class="tl">定律碎片</span></div>
+<button id="gearBtn" data-bt-skip title="設定">⚙</button>
+<div id="setPanel" data-bt-skip>
+  <h3>設定</h3>
+  <div class="row"><label for="sSound">音效</label><input type="checkbox" id="sSound"></div>
+  <div class="row"><label for="sVol">音量</label><input type="range" id="sVol" min="0" max="1" step="0.05"></div>
+  <div class="row"><label for="sQual">畫面品質</label><select id="sQual"><option value="high">高</option><option value="std">標準</option><option value="low">省電</option></select></div>
+  <div class="row"><label for="sCalm">減少動態效果</label><input type="checkbox" id="sCalm"></div>
+  <div class="row"><button id="sReset" style="font-size:12px;background:transparent;border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:3px 8px;cursor:pointer">清除本間進度，重新開始</button></div>
+  <div class="note">進度存在這台裝置的瀏覽器裡（依班級座號分開）。</div>
+</div>
+
+<div id="toast"></div>
+<button type="button" id="prompt"></button>
+<button id="aiBtn">AI 老師</button>
+
+<div id="aiPanel">
+  <header><span>AI 虛擬教師</span><span><button id="aiGear" title="API 設定">⚙</button><button id="aiClose">✕</button></span></header>
+  <div id="aiKeyRow" style="display:none;padding:8px 12px;border-bottom:1px solid var(--line)">
+    <div style="font-size:11px;color:var(--ink-dim);margin-bottom:5px;line-height:1.6">在 Claude.ai 中開啟本檔可直接對話。若在本機開啟，可填入自己的 Anthropic API Key（只存在此頁記憶體，重新整理即清除）：</div>
+    <div style="display:flex;gap:6px">
+      <input id="aiKeyIn" type="password" placeholder="sk-ant-…" style="flex:1;background:#0a1224;border:1px solid var(--line);border-radius:3px;color:var(--ink);padding:5px 8px;font-size:12px">
+      <button id="aiKeySave" style="background:transparent;border:1px solid var(--field);color:var(--field);border-radius:3px;padding:4px 10px;font-size:12px;cursor:pointer">套用</button>
+    </div>
+  </div>
+  <div id="aiMsgs"></div>
+  <form id="aiForm"><input id="aiInput" placeholder="向 AI 老師提問…" autocomplete="off"><button id="aiSend" type="submit">送出</button></form>
+</div>
+
+<div class="hud" id="currentState" style="display:none;top:16px;right:62px">電流方向<br><b id="currentDirText">柱：向上　隧道內 B：向南</b></div>
+<div class="hud" id="dialWrap" style="display:none">
+  <canvas id="dial" width="212" height="212"></canvas>
+  <div id="dialLabel">磁針儀表・所在位置 B 方向</div>
+</div>
+<button id="flipBtn" style="display:none">反轉電流</button>
+<div class="sidePanel" id="p2task">
+  <h3>走進磁場・任務 <button class="pcol" data-bt-skip>收合</button></h3>
+  <div class="records">
+    <div class="tk" data-tk="e2-0"><i class="lamp"></i><span>① 繞厄斯特之柱走一圈</span></div>
+    <div class="tk" data-tk="e2-1"><i class="lamp"></i><span>② 站在柱旁抬頭看</span></div>
+    <div class="tk" data-tk="e2-2"><i class="lamp"></i><span>③ 點「反轉電流」</span></div>
+    <div class="tk" data-tk="e2-3"><i class="lamp"></i><span>④ 走進安培隧道的中心</span></div>
+  </div>
+  <div class="mini">左下角的磁針儀表，永遠指出你所在位置的磁場方向（「前」＝你面對的方向）。</div>
+</div>
+
+
+<div id="modalBack"><div id="modal"></div></div>
+
+<script>window.BT_CFG={"room": "E2", "variant": "v2-journey", "l4keep": [0, 1, 2, 3], "ob": [{"x": 200, "y": 4, "z": 0, "s": 3, "d": 22}, {"x": 214, "y": 3, "z": -5, "s": 3, "d": 18}], "exKeys": ["KeyR"], "reflectQs": ["進展間前，我原本以為……（寫下你一開始的想法或預測）", "我在展間裡做了什麼、看到了什麼證據？哪一個操作或畫面最關鍵？", "現在我認為……，因為……（我的想法有沒有改變？用證據說明）", "電流反向時，直導線周圍的磁場有什麼改變、什麼沒變？用右手定則說明。"]};</script>
+
+<script>
+/* ====================================================================
+   BTCore — 九間展間共用核心：行為編碼定義、展間清單、本機儲存、
+   學習歷程檔案（HTML → PDF）、資料匯出。
+   index.html、九個展間、lsa.html 共用同一份。
+   ==================================================================== */
+(function(){
+'use strict';
+
+const CODES=[
+  {k:'RD',zh:'閱讀展板',color:'#4f7fe0',desc:'注視展板、閱讀人物對話或說明文字'},
+  {k:'EX',zh:'操作實驗',color:'#e8962a',desc:'調整參數、按下實驗按鈕、抄錄／蒐集資料'},
+  {k:'AI',zh:'AI 對話',color:'#9b62e6',desc:'開啟 AI 老師、提問、請求回饋'},
+  {k:'NV',zh:'空間導航',color:'#4fa594',desc:'走動、環顧、傳送、進出展區'},
+  {k:'OB',zh:'觀察模型',color:'#22aec4',desc:'靜止注視 3D 模型或正在運行的模擬'},
+  {k:'RF',zh:'反思回顧',color:'#3fae55',desc:'作答與解釋、POE 預測理由、寫反思札記、回顧紀錄牆'},
+  {k:'ID',zh:'閒置',color:'#8a8f99',desc:'超過 10 秒沒有任何操作，或離開頁面'}
+];
+const CODE_KEYS=CODES.map(c=>c.k);
+const CODE_MAP=Object.fromEntries(CODES.map(c=>[c.k,c]));
+
+const HALLS={
+  gravity:{zh:'重力與軌道',accent:'#ffd27a'},
+  em:{zh:'電流磁效應',accent:'#ffb35c'},
+  nuclear:{zh:'強力與弱力',accent:'#b0a4ff'}
+};
+const ROOMS=[
+  {id:'G1',hall:'gravity',level:1,door:'觀測',name:'第谷的觀測台',file:'gravity-1-observe.html',
+   sub:'從六顆行星的資料，找出一個不隨行星改變的量'},
+  {id:'G2',hall:'gravity',level:2,door:'規律',name:'克卜勒的橢圓廳',file:'gravity-2-pattern.html',
+   sub:'太陽在哪裡？近日點為什麼比較快？'},
+  {id:'G3',hall:'gravity',level:3,door:'原因',name:'牛頓的發射場',file:'gravity-3-cause.html',
+   sub:'把砲彈打成衛星，再送上同步軌道'},
+  {id:'E1',hall:'em',level:1,door:'意外',name:'厄斯特的講堂',file:'em-1-accident.html',
+   sub:'1820 年那根動了一下的磁針'},
+  {id:'E2',hall:'em',level:2,door:'規律',name:'走進磁場',file:'em-2-pattern.html',
+   sub:'繞著通電直導線走一圈，走進螺線管的中心'},
+  {id:'E3',hall:'em',level:3,door:'應用',name:'法拉第的工坊',file:'em-3-application.html',
+   sub:'電磁起重機與自己會轉的導線'},
+  {id:'N1',hall:'nuclear',level:1,door:'謎題',name:'拉塞福的空曠原子',file:'nuclear-1-puzzle.html',
+   sub:'縮小十四個數量級，走到原子核門口'},
+  {id:'N2',hall:'nuclear',level:2,door:'膠水',name:'湯川的介子工坊',file:'nuclear-2-glue.html',
+   sub:'親手蓋原子核：質子、中子與強力'},
+  {id:'N3',hall:'nuclear',level:3,door:'變身',name:'費米的衰變室',file:'nuclear-3-transform.html',
+   sub:'β 衰變與點亮太陽的弱力'}
+];
+const ROOM_MAP=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
+
+/* ---------- 儲存 ---------- */
+const LS={student:'bt9_student',sessions:'bt9_sessions'};
+function sget(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function sset(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function getStudent(){return sget(LS.student,null);}
+function setStudent(s){
+  const st={cls:String(s.cls||'').trim(),seat:String(s.seat||'').trim(),name:String(s.name||'').trim()};
+  st.id=st.cls&&st.seat?`${st.cls}-${st.seat.padStart(2,'0')}`:'';
+  sset(LS.student,st); return st;
+}
+function getSessions(){return sget(LS.sessions,[]);}
+function saveSession(s){
+  const all=getSessions(); const i=all.findIndex(x=>x.id===s.id);
+  if(i>=0) all[i]=s; else all.push(s);
+  if(!sset(LS.sessions,all)){ // 空間不足：丟掉最舊場次的原始事件，保留摘要
+    all.forEach(x=>{ if(x!==s && x.events) x.events=[]; });
+    sset(LS.sessions,all);
+  }
+}
+function clearAll(){try{localStorage.removeItem(LS.sessions);}catch(e){}}
+
+/* ---------- 工具 ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss=ms=>{ms=Math.max(0,ms|0);const s=Math.round(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
+const fmtDate=iso=>{if(!iso)return '—';const d=new Date(iso);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+
+/* episodes → 代碼序列（LSA 用） */
+function seqOf(session,opt){
+  opt=opt||{};
+  let eps=(session.episodes||[]).filter(e=>CODE_MAP[e.c]);
+  if(opt.minMs) eps=eps.filter(e=>(e.t1-e.t0)>=opt.minMs || e.n>1 || ['EX','AI','RF'].includes(e.c));
+  let seq;
+  if(opt.sampleMs){ seq=[]; eps.forEach(e=>{const k=Math.max(1,Math.round((e.t1-e.t0)/opt.sampleMs)); for(let i=0;i<k;i++) seq.push(e.c);}); }
+  else seq=eps.map(e=>e.c);
+  if(opt.excludeID) seq=seq.filter(c=>c!=='ID');
+  if(opt.merge!==false&&!opt.sampleMs){const m=[];seq.forEach(c=>{if(m[m.length-1]!==c)m.push(c);});seq=m;}
+  return seq;
+}
+function durations(session){
+  const d=Object.fromEntries(CODE_KEYS.map(k=>[k,0]));
+  (session.episodes||[]).forEach(e=>{if(d[e.c]!=null)d[e.c]+=Math.max(0,e.t1-e.t0);});
+  return d;
+}
+function transCounts(seqs){
+  const n=CODE_KEYS.length, M=Array.from({length:n},()=>Array(n).fill(0));
+  seqs.forEach(seq=>{for(let i=0;i<seq.length-1;i++){
+    const a=CODE_KEYS.indexOf(seq[i]), b=CODE_KEYS.indexOf(seq[i+1]);
+    if(a>=0&&b>=0) M[a][b]++;
+  }});
+  return M;
+}
+
+/* ---------- 學習歷程檔案 ---------- */
+const PF_CSS=`
+.pf{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#1d2433;background:#fff;width:760px;margin:0 auto;padding:28px 34px;line-height:1.65;font-size:13px}
+.pf h1{font-family:"Noto Serif TC","PMingLiU",serif;font-size:26px;letter-spacing:.08em;margin:0 0 4px}
+.pf h2{font-family:"Noto Serif TC","PMingLiU",serif;font-size:19px;letter-spacing:.06em;margin:0 0 2px;color:#1d2433}
+.pf h3{font-size:13px;letter-spacing:.18em;color:#5a6680;margin:16px 0 6px;border-bottom:1px solid #dfe4ee;padding-bottom:3px}
+.pf .pf-eyebrow{font-size:11px;letter-spacing:.3em;color:#8a6a1f;margin-bottom:6px}
+.pf .pf-meta{font-size:12px;color:#5a6680}
+.pf .pf-meta b{color:#1d2433}
+.pf table{border-collapse:collapse;width:100%;font-size:12px}
+.pf td,.pf th{border:1px solid #dfe4ee;padding:4px 7px;text-align:left;vertical-align:top}
+.pf th{background:#f3f5fa;font-weight:600;color:#3a4560}
+.pf .pf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.pf .pf-cell{border:1px solid #dfe4ee;border-radius:4px;padding:7px 9px;font-size:12px}
+.pf .pf-cell b{display:block;font-size:13px}
+.pf .pf-done{border-color:#3fae55;background:#f1faf3}
+.pf .pf-tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:3px;color:#fff;margin-right:4px}
+.pf .pf-bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}
+.pf .pf-bar span.l{width:112px;white-space:nowrap}
+.pf .pf-bar span.t{width:70px;text-align:right;color:#5a6680}
+.pf .pf-bar i{display:block;height:10px;border-radius:2px}
+.pf .pf-strip{display:flex;height:16px;border-radius:3px;overflow:hidden;margin:6px 0 2px;border:1px solid #dfe4ee}
+.pf .pf-strip i{display:block;height:100%}
+.pf .pf-legend{font-size:11px;color:#5a6680}
+.pf .pf-legend span{margin-right:10px;white-space:nowrap}
+.pf .pf-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.pf .pf-q{margin:6px 0 10px}
+.pf .pf-q .q{font-weight:600}
+.pf .pf-q .a{white-space:pre-wrap;border-left:3px solid #dfe4ee;padding:2px 9px;margin-top:3px;color:#2b3550}
+.pf .pf-empty{color:#9aa3b5}
+.pf .pf-ai{font-size:12px;margin:3px 0}
+.pf .pf-ai.user b{color:#8a6a1f}
+.pf .pf-ai.bot b{color:#5b3fa0}
+.pf .pf-session{border-top:3px solid #1d2433;padding-top:14px;margin-top:22px}
+.pf .pf-break{page-break-before:always;break-before:page}
+.pf .pf-avoid{page-break-inside:avoid;break-inside:avoid}
+.pf .pf-foot{margin-top:18px;font-size:10.5px;color:#9aa3b5;border-top:1px solid #dfe4ee;padding-top:6px}
+`;
+
+function legendHTML(){
+  return `<div class="pf-legend">${CODES.map(c=>`<span><i style="background:${c.color}"></i>${c.k} ${c.zh}</span>`).join('')}</div>`;
+}
+function behaviorHTML(sessions){
+  const d=Object.fromEntries(CODE_KEYS.map(k=>[k,0]));
+  sessions.forEach(s=>{const x=durations(s);CODE_KEYS.forEach(k=>d[k]+=x[k]);});
+  const tot=Object.values(d).reduce((a,b)=>a+b,0)||1;
+  const max=Math.max(...Object.values(d),1);
+  const bars=CODES.map(c=>`<div class="pf-bar"><span class="l"><span class="pf-tag" style="background:${c.color}">${c.k}</span>${c.zh}</span>
+    <i style="width:${Math.round(d[c.k]/max*390)}px;background:${c.color}"></i><span class="t">${mmss(d[c.k])}（${Math.round(d[c.k]/tot*100)}%）</span></div>`).join('');
+  // 序列條（只畫第一個場次或單場次）
+  let strip='';
+  if(sessions.length===1){
+    const s=sessions[0], eps=s.episodes||[];
+    const T=Math.max(1,(eps.length?eps[eps.length-1].t1:0)-(eps.length?eps[0].t0:0));
+    strip=`<div class="pf-strip">${eps.map(e=>`<i title="${e.c}" style="width:${Math.max(0.15,(e.t1-e.t0)/T*100)}%;background:${(CODE_MAP[e.c]||{}).color||'#ccc'}"></i>`).join('')}</div>
+      <div class="pf-meta">時間軸（左→右）：每一段顏色代表你當時在做的事</div>`;
+  }
+  // 最常見轉移
+  const M=transCounts(sessions.map(s=>seqOf(s)));
+  const list=[];
+  CODE_KEYS.forEach((a,i)=>CODE_KEYS.forEach((b,j)=>{if(M[i][j]>0)list.push({a,b,n:M[i][j]});}));
+  list.sort((x,y)=>y.n-x.n);
+  const top=list.slice(0,5).map(x=>`<span class="pf-tag" style="background:${CODE_MAP[x.a].color}">${x.a}</span>→<span class="pf-tag" style="background:${CODE_MAP[x.b].color};margin-left:4px">${x.b}</span> ${x.n} 次`).join('　');
+  return `<div class="pf-avoid">${bars}${strip}${legendHTML()}
+    <div style="margin-top:8px;font-size:12px"><b>你最常出現的行為接續：</b>${top||'<span class="pf-empty">（紀錄太少）</span>'}</div></div>`;
+}
+
+function sessionHTML(s,opt){
+  const r=ROOM_MAP[s.room]||{door:'',name:s.room,hall:''};
+  const hall=HALLS[r.hall]||{zh:''};
+  const ach=(s.achievements||[]);
+  const ans=(s.answers||[]);
+  const rf=s.reflection||{};
+  const qs=(s.reflectQs||[]);
+  const ai=(s.ai||[]).filter(m=>m.role==='user'||m.role==='bot').slice(-24);
+  const dur=s.durMs||((s.episodes||[]).length?s.episodes[s.episodes.length-1].t1:0);
+  return `<section class="pf-session ${opt&&opt.breakBefore?'pf-break':''}">
+    <div class="pf-eyebrow">${esc(hall.zh)}・第 ${r.level||''} 間</div>
+    <h2>${esc(r.door)}・${esc(r.name)}</h2>
+    <div class="pf-meta">進入時間 <b>${fmtDate(s.start)}</b>　停留 <b>${mmss(dur)}</b>　狀態 <b>${s.done?'已完成本展間任務':'尚未完成'}</b></div>
+
+    <h3>任務歷程</h3>
+    ${ach.length?`<table><tr><th style="width:62px">時間</th><th>達成</th></tr>${ach.map(a=>`<tr><td>${mmss(a.t)}</td><td>${esc(a.msg)}</td></tr>`).join('')}</table>`:'<div class="pf-empty">（尚無達成紀錄）</div>'}
+
+    <h3>我的預測與作答</h3>
+    ${ans.length?ans.map(a=>`<div class="pf-q pf-avoid"><div class="q">${esc(a.q||'問題')}　<span class="pf-meta">${mmss(a.t)}</span></div>
+      <div class="a">我的選擇：${esc(a.a)}${a.why?`\n我的理由：${esc(a.why)}`:''}</div></div>`).join(''):'<div class="pf-empty">（尚無作答）</div>'}
+
+    <h3>反思札記</h3>
+    ${qs.length?qs.map((q,i)=>`<div class="pf-q pf-avoid"><div class="q">${i+1}. ${esc(q)}</div><div class="a">${rf['q'+(i+1)]?esc(rf['q'+(i+1)]):'<span class="pf-empty">（未填寫）</span>'}</div></div>`).join(''):'<div class="pf-empty">（尚未撰寫）</div>'}
+
+    <div class="pf-avoid"><h3>我的探究行為</h3>
+    ${behaviorHTML([s])}</div>
+
+    <h3>與 AI 老師的對話</h3>
+    ${ai.length?ai.map(m=>`<div class="pf-ai ${m.role}"><b>${m.role==='user'?'我':'AI 老師'}：</b>${esc(m.text)}</div>`).join(''):'<div class="pf-empty">（這次沒有和 AI 老師對話）</div>'}
+  </section>`;
+}
+
+function portfolioHTML(sessions,student,opt){
+  opt=opt||{};
+  student=student||{};
+  const st=`<div class="pf-meta">班級 <b>${esc(student.cls||'—')}</b>　座號 <b>${esc(student.seat||'—')}</b>　姓名 <b>${esc(student.name||'—')}</b>　匯出時間 <b>${fmtDate(new Date().toISOString())}</b></div>`;
+  let cover='';
+  if(opt.cover){
+    const byRoom={};
+    sessions.forEach(s=>{(byRoom[s.room]=byRoom[s.room]||[]).push(s);});
+    cover=`<div class="pf-eyebrow">AVPL遨遊宇宙・AI教師引導下的宇宙物理的四大基本力探索</div>
+      <h1>我的探究學習歷程</h1>${st}
+      <h3>九間展間完成概況</h3>
+      <div class="pf-grid">${ROOMS.map(r=>{const ss=byRoom[r.id]||[];const done=ss.some(x=>x.done);
+        const t=ss.reduce((a,x)=>a+(x.durMs||0),0);
+        return `<div class="pf-cell ${done?'pf-done':''}"><span class="pf-meta">${HALLS[r.hall].zh}・${r.level}</span><b>${r.door}・${r.name}</b>${ss.length?`${done?'✓ 已完成':'進行中'}・${mmss(t)}`:'<span class="pf-empty">未進入</span>'}</div>`;}).join('')}</div>
+      <h3>全部展間的探究行為</h3>${behaviorHTML(sessions)}`;
+  }else{
+    cover=`<div class="pf-eyebrow">AVPL遨遊宇宙・學習歷程檔案</div><h1>我的探究學習歷程</h1>${st}`;
+  }
+  const body=sessions.map((s,i)=>sessionHTML(s,{breakBefore:opt.cover||i>0})).join('');
+  return `<div class="pf">${cover}${body}
+    <div class="pf-foot">行為代碼說明：${CODES.map(c=>`${c.k}＝${c.zh}（${c.desc}）`).join('；')}。紀錄由展間自動產生，僅供學習回顧與研究分析。</div></div>`;
+}
+
+/* ---------- 匯出 ---------- */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+function ensurePFStyle(){
+  if(document.getElementById('pf-style')) return;
+  const st=document.createElement('style'); st.id='pf-style'; st.textContent=PF_CSS; document.head.appendChild(st);
+}
+function printHTML(html,title){
+  const w=window.open('','_blank');
+  if(!w){alert('瀏覽器擋下了新視窗，請允許彈出視窗後再試一次。');return;}
+  w.document.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>${esc(title||'學習歷程')}</title>
+    <style>${PF_CSS}@page{size:A4;margin:12mm}body{margin:0;background:#fff}.pf{width:auto;padding:0}</style></head><body>${html}</body></html>`);
+  w.document.close();
+  setTimeout(()=>{try{w.focus();w.print();}catch(e){}},500);
+}
+async function exportPDF(el,filename){
+  try{
+    if(!window.html2pdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    const sx=window.scrollX, sy=window.scrollY, ov=el.closest('.ov,.bt-ov'), osy=ov?ov.scrollTop:0;
+    window.scrollTo(0,0); if(ov) ov.scrollTop=0;
+    try{ await window.html2pdf().set({
+      margin:[8,6,10,6], filename:filename||'學習歷程.pdf',
+      image:{type:'jpeg',quality:0.95},
+      html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy'],before:'.pf-break',avoid:'.pf-avoid'}
+    }).from(el).save(); } finally { window.scrollTo(sx,sy); if(ov) ov.scrollTop=osy; }
+    return true;
+  }catch(e){
+    console.warn('html2pdf 失敗，改用列印',e);
+    printHTML(el.outerHTML,filename);
+    return false;
+  }
+}
+function download(text,filename,type){
+  const b=new Blob([text],{type:type||'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=filename;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
+}
+function exportJSON(student,sessions){
+  const data={format:'bt9-behavior-log',version:1,exportedAt:new Date().toISOString(),
+    codes:CODES.map(c=>({k:c.k,zh:c.zh,desc:c.desc})),student,sessions};
+  download(JSON.stringify(data),`行為紀錄_${(student&&student.id)||'未登錄'}_${new Date().toISOString().slice(0,10)}.json`);
+}
+
+window.BTCore={CODES,CODE_KEYS,CODE_MAP,HALLS,ROOMS,ROOM_MAP,LS,
+  getStudent,setStudent,getSessions,saveSession,clearAll,
+  esc,mmss,fmtDate,seqOf,durations,transCounts,
+  PF_CSS,portfolioHTML,sessionHTML,ensurePFStyle,exportPDF,printHTML,download,exportJSON};
+})();
+
+</script>
+<script>
+/* ====================================================================
+   BT（Behavior Tracker）— 單一展間的行為編碼器
+   七種代碼：RD 閱讀展板｜EX 操作實驗｜AI AI 對話｜NV 空間導航｜
+             OB 觀察模型｜RF 反思回顧｜ID 閒置
+   編碼方式：
+   • 主動事件（立即編碼）：按鈕／滑桿→EX；E 互動依標籤分類；
+     AI 面板開啟與提問→AI；問題型對話框作答→RF；敘事型對話框→RD
+   • 被動取樣（每 1 秒）：移動→NV；注視展板（≤7m、視角內）→RD
+     （反思區內注視紀錄牆→RF）；靜止注視 3D 模型→OB；
+     10 秒無操作→ID；頁面隱藏→ID。被動代碼需連續 2 次取樣一致才切換。
+   • 主動事件後 4 秒內維持該代碼（避免操作中的微小走動被切成 NV）
+   序列以「段落（episode）」儲存；連續相同代碼合併為一段。
+   ==================================================================== */
+(function(){
+'use strict';
+const C=window.BTCore, CFG=window.BT_CFG||{};
+const R=C.ROOM_MAP[CFG.room];
+const HALL=C.HALLS[R.hall];
+const DEBUG=/[?&]debug=1/.test(location.search);
+const HOLD_MS=4000, IDLE_MS=10000, OB_MAX_IDLE=30000, TICK=1000;
+
+const BT={room:R, exitLabel:'離開展間（回 AVPL 大廳）'};
+let S=null, perf0=0;
+let lastInput=performance.now();
+let lastActive={c:null,t:-1e9};
+let modalCode=null, modalTitle='', modalOpenAt=-1e9, justInteracted=-1e9;
+let overlayCode=null;
+let aiTypingAt=-1e9;
+let pend={c:null,k:0};
+let lastPos=null, lastYaw=0;
+const boards=[];
+const tmpV=()=>new THREE.Vector3();
+
+/* ---------- 樣式 ---------- */
+const css=`
+.bt-ov{position:fixed;inset:0;z-index:90;background:rgba(4,6,12,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+.bt-ov.show{display:flex}
+.bt-card{width:min(640px,100%);background:rgba(10,16,32,.96);border:1px solid rgba(120,170,255,.25);border-radius:6px;padding:22px 24px;color:#e6eefb;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.bt-card h2{font-family:"Noto Serif TC",serif;font-size:20px;letter-spacing:.1em;color:var(--gold,#ffd27a);margin-bottom:4px}
+.bt-card .sub{font-size:12px;color:#8ea3c4;margin-bottom:12px;line-height:1.7}
+.bt-card label{display:block;font-size:13.5px;margin:12px 0 5px;line-height:1.6}
+.bt-card textarea{width:100%;min-height:62px;background:#0a1224;border:1px solid rgba(120,170,255,.25);border-radius:3px;color:#e6eefb;padding:8px;font-size:14px;font-family:inherit;resize:vertical}
+.bt-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.bt-btns button{padding:8px 16px;background:transparent;border:1px solid rgba(120,170,255,.35);color:#e6eefb;border-radius:3px;font-size:13.5px;cursor:pointer;letter-spacing:.06em}
+.bt-btns button.pri{border-color:var(--gold,#ffd27a);color:var(--gold,#ffd27a)}
+.bt-pfwrap{width:min(820px,100%);background:#fff;border-radius:4px;overflow:hidden}
+.bt-pfbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px 12px;background:#1d2433}
+.bt-pfbar span{flex:1;color:#cfd8ea;font-size:13px;align-self:center}
+.bt-pfbar button{padding:7px 14px;border-radius:3px;border:1px solid #cfd8ea;background:transparent;color:#fff;cursor:pointer;font-size:13px}
+.bt-pfbar button.pri{background:#ffd27a;color:#1d2433;border-color:#ffd27a}
+.bt-pfbody{overflow:auto}
+#btRec{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:21;font-size:11px;letter-spacing:.12em;color:#8ea3c4;
+  background:rgba(10,16,32,.7);border:1px solid rgba(120,170,255,.18);border-radius:10px;padding:2px 10px;pointer-events:none}
+#btRec i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff6a6a;margin-right:6px;vertical-align:0;animation:btp 1.6s infinite}
+@keyframes btp{50%{opacity:.25}}
+#btRec b{margin-left:6px;padding:0 5px;border-radius:3px;color:#fff}
+.bt-maprow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.bt-maprow button{flex:1;font-size:11px;padding:4px 6px;background:transparent;border:1px solid rgba(120,170,255,.3);color:#cfe0ff;border-radius:3px;cursor:pointer;pointer-events:auto}
+.bt-stu{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin:4px 0 14px}
+.bt-stu input{width:100%;background:#0a1224;border:1px solid rgba(120,170,255,.25);border-radius:3px;color:#e6eefb;padding:8px;font-size:14px;font-family:inherit}
+.bt-stu input.err{border-color:#ff7a7a}
+.bt-stuh{font-size:12px;color:#8ea3c4;letter-spacing:.1em;margin-top:4px}
+`;
+const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+
+/* ---------- DOM 調整：介紹卡、地圖 ---------- */
+function $(id){return document.getElementById(id);}
+(function adaptDOM(){
+  document.title=`${R.door}・${R.name}｜AVPL遨遊宇宙`;
+  const card=document.querySelector('.intro-card');
+  if(card){
+    const eb=card.querySelector('.eyebrow'); if(eb) eb.textContent=`${HALL.zh}・第 ${R.level} 間｜AVPL遨遊宇宙`;
+    const h1=card.querySelector('h1'); if(h1) h1.textContent=`${R.door}・${R.name}`;
+    const h2=card.querySelector('h2'); if(h2) h2.textContent=R.sub;
+    card.querySelectorAll('.ctrl-row').forEach(row=>{
+      if(/入口大廳/.test(row.textContent)){const sp=row.querySelectorAll('span')[1]; if(sp) sp.textContent='回到本展間起點';}
+    });
+    const note=card.querySelector('.intro-note');
+    if(note) note.innerHTML=`完成本展間的任務後，左側地圖會開啟<b>反思展區</b>：寫下反思札記，就能匯出你的<b>學習歷程 PDF</b>。可隨時點選「AI 老師」（離線時會改用內建引導）。<br>${CFG.share?'<b>這是單間分享版：</b>學習歷程可預覽但無法下載，AI 老師使用內建引導。<br>':''}本展間會自動記錄你的探究行為（走動、閱讀、操作、提問、反思），只用於學習回饋與研究分析。`;
+    // 學生資料
+    const box=document.createElement('div');
+    const s=C.getStudent()||{};
+    box.innerHTML=`<div class="bt-stuh">學生資料（學習歷程會用到）</div>
+      <div class="bt-stu"><input id="btCls" placeholder="班級 例：201" value="${C.esc(s.cls||'')}">
+      <input id="btSeat" placeholder="座號" inputmode="numeric" value="${C.esc(s.seat||'')}">
+      <input id="btName" placeholder="姓名（可留空）" value="${C.esc(s.name||'')}"></div>`;
+    const sb=$('startBtn'); sb.parentNode.insertBefore(box,sb);
+    box.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>e.stopPropagation()));
+    sb.addEventListener('click',e=>{
+      const cls=$('btCls'), seat=$('btSeat');
+      let ok=true;
+      [cls,seat].forEach(i=>{const bad=!i.value.trim(); i.classList.toggle('err',bad); if(bad) ok=false;});
+      if(!ok){e.stopImmediatePropagation();e.preventDefault();return;}
+      C.setStudent({cls:cls.value,seat:seat.value,name:$('btName').value});
+      begin();
+    },true);
+  }
+  // 地圖：只留本展間與反思區
+  for(let i=0;i<=4;i++){
+    const row=$('m'+i); if(!row) continue;
+    if(i!==R.level && i!==4) row.style.display='none';
+    if(i===R.level){ row.classList.add('open'); const st=row.querySelector('.st'); if(st) st.textContent='○'; const b=row.querySelector('button'); if(b) b.disabled=false; }
+  }
+  const map=$('map');
+  if(map){
+    const h=map.querySelector('h3'); if(h) h.textContent=`任務地圖・${R.id}`;
+    const ua=$('unlockAll'); if(ua) ua.textContent='示範用：直接開啟反思區';
+    const row=document.createElement('div'); row.className='bt-maprow';
+    row.innerHTML='<button id="btPfBtn">學習歷程</button><button id="btExit">回大廳</button>';
+    map.appendChild(row);
+    $('btPfBtn').addEventListener('click',()=>openPortfolio());
+    $('btExit').addEventListener('click',()=>BT.leave());
+    if(CFG.share) $('btExit').hidden=true;
+  }
+  const rec=document.createElement('div'); rec.id='btRec'; rec.style.display='none';
+  rec.innerHTML='<i></i>學習歷程記錄中'+(DEBUG?'<b id="btCur">—</b>':'');
+  document.body.appendChild(rec);
+  // 覆蓋層
+  ['btReflect','btPf','btLeave'].forEach(id=>{const d=document.createElement('div');d.className='bt-ov';d.id=id;document.body.appendChild(d);});
+})();
+
+/* ---------- 工作階段 ---------- */
+function now(){return S?Math.round(performance.now()-perf0):0;}
+function zoneNow(){try{return window.__BT_state().zone;}catch(e){return R.level;}}
+function begin(){
+  if(S) return;
+  perf0=performance.now();
+  S={id:R.id+'-'+Date.now().toString(36),v:1,room:R.id,hall:R.hall,level:R.level,roomName:`${R.door}・${R.name}`,
+     student:C.getStudent(),start:new Date().toISOString(),durMs:0,done:false,
+     ua:navigator.userAgent.slice(0,120),variant:CFG.variant||'',/* v2 patch */
+     events:[],episodes:[],answers:[],achievements:[],ai:[],reflection:{},reflectQs:CFG.reflectQs||[]};
+  $('btRec').style.display='block';
+  emit('NV','enter',R.id,true);
+  setInterval(tick,TICK);
+  setInterval(save,5000);
+}
+function save(){ if(!S) return; S.durMs=now(); S.end=new Date().toISOString(); closeEp(); C.saveSession(S); }
+addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ emit('ID','hidden','',true); save(); } else { lastInput=performance.now(); }});
+
+function closeEp(){const e=S.episodes[S.episodes.length-1]; if(e) e.t1=now();}
+function startEp(c){
+  const t=now(), eps=S.episodes, last=eps[eps.length-1];
+  if(last&&last.c===c){last.t1=t;last.n++;return;}
+  if(last) last.t1=t;
+  eps.push({c,t0:t,t1:t,n:1,z:zoneNow()});
+  pend={c:null,k:0};
+  if(DEBUG){const b=$('btCur'); if(b){b.textContent=c; b.style.background=C.CODE_MAP[c].color;}}
+}
+function emit(c,sub,detail,active){
+  if(!S) return;
+  S.events.push({t:now(),c,s:sub||'',d:String(detail||'').slice(0,80),z:zoneNow()});
+  if(S.events.length>6000) S.events.splice(0,1000);
+  if(active){ lastActive={c,t:now()}; startEp(c); }
+}
+BT.emit=emit;
+/* v2 patch：對話框改編為指定代碼（小遊戲＝EX）；手動記錄作答 */
+BT.modalAs=(c,label)=>{ modalCode=c; if(S) emit(c,'minigame',label||'',true); };
+BT.answer=(q,a,why)=>{ if(!S) return; S.answers.push({t:now(),q:String(q).slice(0,160),a:String(a).slice(0,200),why:why||''}); emit('RF','answer',String(q).slice(0,40)+'：'+String(a).slice(0,30),true); };
+
+/* ---------- 被動取樣 ---------- */
+function gaze(cam){
+  const dir=tmpV(); cam.getWorldDirection(dir);
+  const cp=cam.position, tp=tmpV();
+  let best=null, bestR=1;
+  const test=(type,pos,size,maxD)=>{
+    tp.copy(pos).sub(cp); const d=tp.length(); if(d>maxD||d<0.3) return;
+    tp.divideScalar(d);
+    const ang=Math.acos(Math.max(-1,Math.min(1,dir.dot(tp))));
+    const lim=Math.atan2(size,d)+0.17;
+    const r=ang/lim; if(r<bestR){bestR=r;best=type;}
+  };
+  for(const b of boards){ if(!b.parent) continue; b.getWorldPosition(tp); const p=tp.clone(); test('RD',p,1.6,7.5); }
+  for(const o of (CFG.ob||[])){ test('OB',new THREE.Vector3(o.x,o.y,o.z),o.s||1.5,o.d||22); }
+  return best;
+}
+function tick(){
+  if(!S) return;
+  const t=now(), cam=window.__BT_cam;
+  let st={zone:R.level,uiOpen:false}; try{st=window.__BT_state();}catch(e){}
+  const idle=performance.now()-lastInput;
+  let cand=null, immediate=false;
+  const aiInput=$('aiInput');
+  if(document.hidden){cand='ID';immediate=true;}
+  else if(overlayCode){cand=overlayCode;immediate=true;}
+  else if(st.uiOpen&&modalCode){cand=modalCode;immediate=true;}
+  else if(aiInput&&document.activeElement===aiInput&&performance.now()-aiTypingAt<8000){cand='AI';immediate=true;}
+  else if(t-lastActive.t<HOLD_MS&&lastActive.c){cand=lastActive.c;immediate=true;}
+  else if(cam){
+    const p=cam.position;
+    const moved=lastPos?Math.hypot(p.x-lastPos.x,p.z-lastPos.z):0;
+    const turned=Math.abs(cam.rotation.y-lastYaw);
+    if(moved>0.6) cand='NV';
+    else{
+      const g=gaze(cam);
+      if(g==='RD') cand=(st.zone===4)?'RF':'RD';
+      else if(g==='OB'&&idle<OB_MAX_IDLE) cand='OB';
+      else if(idle>IDLE_MS) cand='ID';
+      else if(turned>0.35) cand='NV';
+    }
+  }
+  if(cam){lastPos={x:cam.position.x,z:cam.position.z};lastYaw=cam.rotation.y;}
+  const cur=S.episodes.length?S.episodes[S.episodes.length-1].c:null;
+  if(cand&&cand!==cur){
+    if(immediate){emit(cand,'sample','',false);startEp(cand);}
+    else{
+      if(pend.c===cand) pend.k++; else pend={c:cand,k:1};
+      if(pend.k>=2){emit(cand,'sample','',false);startEp(cand);}
+    }
+  }else{ pend={c:null,k:0}; closeEp(); }
+}
+
+/* ---------- 輸入監聽 ---------- */
+const bump=()=>{lastInput=performance.now();};
+BT.noteInput=bump;
+['keydown','mousedown','touchstart','wheel'].forEach(ev=>addEventListener(ev,bump,true));
+addEventListener('mousemove',e=>{ if(document.pointerLockElement && (Math.abs(e.movementX)+Math.abs(e.movementY))>2) bump(); },true);
+addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(e.target&&e.target.id==='aiInput'){aiTypingAt=performance.now();return;}
+  if(tag==='input'||tag==='textarea') return;
+  let ui=false; try{ui=window.__BT_state().uiOpen;}catch(_){}
+  if(!ui&&!overlayCode&&(CFG.exKeys||[]).includes(e.code)) emit('EX','key',e.code,true);
+},true);
+let lastRange=0;
+document.addEventListener('click',e=>{
+  if(!S) return;
+  const el=e.target.closest('button,input,select,label,a'); if(!el) return;
+  if(el.closest('[data-bt-skip]')) return; /* v2 patch */
+  if(el.closest('#intro,.bt-ov,#modal,#prompt')) return;
+  if(el.closest('#aiPanel')){ if(el.id==='aiGear'||el.id==='aiKeySave') return; return; }
+  if(el.id==='aiBtn'){ const open=$('aiPanel').style.display!=='flex'; if(open) emit('AI','open','',true); return; }
+  if(el.closest('#map')){ if(el.dataset&&el.dataset.z!=null) return; return; }
+  if(el.type==='range') return;
+  emit('EX','click',(el.textContent||el.id||'').trim(),true);
+},true);
+document.addEventListener('input',e=>{
+  if(!S) return;
+  const el=e.target; if(!el||el.type!=='range') return;
+  if(el.closest('[data-bt-skip]')) return; /* v2 patch */
+  const t=now(); lastActive={c:'EX',t};
+  if(t-lastRange>1500){lastRange=t; emit('EX','slider',el.id+'='+el.value,true);}
+},true);
+
+/* ---------- 給主程式呼叫的掛鉤 ---------- */
+BT.addBoard=m=>{boards.push(m);};
+BT.startZone=()=>R.level;
+BT.onGoto=z=>{ if(S) emit('NV','teleport',String(z),true); if(z===4&&S) setTimeout(()=>{ if(!S.reflection.saved) hint('反思展區：走到中間的台座點「反思札記與學習歷程」，或點左側地圖的「學習歷程」'); },900); };
+BT.onUnlock=prog=>{
+  if(!S) return;
+  if(prog&&prog['l'+R.level]){ if(!S.done){S.done=true;S.doneAt=now();save();} }
+  else S.demoUnlock=true;   // 示範捷徑開的，不算完成
+};
+BT.filterL4=(arr,scene)=>{ const keep=CFG.l4keep||[0,1,2,3]; arr.forEach((b,i)=>{ if(!keep.includes(i)) scene.remove(b); }); };
+function classify(label){
+  if(/回到|離開|進入/.test(label)) return ['NV','door'];
+  if(/AI|回饋/.test(label)) return ['AI','feedback'];
+  if(/交談|讀|閱讀/.test(label)) return ['RD','npc'];
+  if(/抄錄|測量|操作|蒐集|紀錄/.test(label)) return ['EX','collect'];
+  if(/回答|三連問|謎題|反思|回顧|札記/.test(label)) return ['RF','answer'];
+  return ['EX','interact'];
+}
+BT.interact=it=>{
+  if(S){ const [c,s]=classify(it.label||''); emit(c,s,it.label,true); justInteracted=now(); }
+  it.act();
+};
+BT.onModal=html=>{
+  modalTitle=((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(html)||[])[1]||'').replace(/<[^>]+>/g,'').trim();
+  const isQ=/class="opts"|<textarea|type="number"|type=number/.test(html);
+  modalCode=isQ?'RF':'RD'; modalOpenAt=now();
+  if(S&&now()-justInteracted>400) emit(modalCode,isQ?'question':'read',modalTitle,true);
+};
+BT.onToast=msg=>{
+  msg=String(msg);
+  if(S&&/^[✓★]/.test(msg)){ S.achievements.push({t:now(),msg}); }
+  if(/之門/.test(msg)&&!/反思/.test(msg)){
+    msg=msg.replace(/[^—。]*之門[^—。]*。?/g,'').replace(/——\s*$/,'').replace(/。\s*$/,'');
+    msg+='。反思展區已開啟（左側地圖可前往）';
+  }
+  return msg;
+};
+BT.onAI=(role,text)=>{
+  if(!S) return;
+  if(role==='user'||role==='bot') S.ai.push({t:now(),role,text:String(text).slice(0,600)});
+  if(role==='user') emit('AI','ask',text,true);
+};
+// 對話框作答紀錄
+(function(){
+  const md=$('modal'); if(!md) return;
+  md.addEventListener('click',e=>{
+    if(!S) return;
+    const b=e.target.closest('button'); if(!b) return;
+    const ta=md.querySelector('textarea'), ni=md.querySelector('input[type=number]');
+    const inOpts=!!b.closest('.opts');
+    if(!inOpts && !(ta||ni)) return;
+    const a=inOpts?(b.textContent||'').trim():(ni?ni.value:(b.textContent||'').trim());
+    const why=ta?ta.value.trim():'';
+    const last=S.answers[S.answers.length-1];
+    if(last&&last.q===modalTitle&&last.a===a&&last.why===why) return;
+    S.answers.push({t:now(),q:modalTitle,a,why});
+    emit('RF','answer',modalTitle+'：'+a,true);
+  },true);
+})();
+function hint(msg){ const t=$('toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),5200); }
+
+/* ---------- 反思札記 ---------- */
+function showOv(id,code){ const o=$(id); o.classList.add('show'); overlayCode=code; document.exitPointerLock&&document.exitPointerLock(); if(code) emit(code,id,'',true); }
+function hideOv(id){ $(id).classList.remove('show'); if(!document.querySelector('.bt-ov.show')) overlayCode=null; }
+BT.reflect=function(){
+  if(!S) return;
+  const qs=S.reflectQs, rf=S.reflection;
+  const o=$('btReflect');
+  o.innerHTML=`<div class="bt-card"><h2>反思札記</h2>
+    <div class="sub">${C.esc(R.door)}・${C.esc(R.name)}｜寫下你的想法——沒有標準答案，誠實比正確重要。寫完可以直接匯出學習歷程 PDF。</div>
+    ${qs.map((q,i)=>`<label>${i+1}. ${C.esc(q)}</label><textarea id="btQ${i+1}">${C.esc(rf['q'+(i+1)]||'')}</textarea>`).join('')}
+    <div class="bt-btns"><button id="btRfClose">先關閉</button><button id="btRfSave">儲存</button><button class="pri" id="btRfPdf">儲存並預覽學習歷程</button></div></div>`;
+  o.querySelectorAll('textarea').forEach(t=>t.addEventListener('keydown',e=>e.stopPropagation()));
+  const collect=()=>{ qs.forEach((q,i)=>{rf['q'+(i+1)]=$('btQ'+(i+1)).value.trim();}); rf.saved=true; rf.t=now(); emit('RF','reflection-save','',true); save(); };
+  $('btRfClose').onclick=()=>hideOv('btReflect');
+  $('btRfSave').onclick=()=>{collect();hideOv('btReflect');hint('✓ 反思札記已儲存');};
+  $('btRfPdf').onclick=()=>{collect();hideOv('btReflect');openPortfolio();};
+  showOv('btReflect','RF');
+};
+
+/* ---------- 學習歷程預覽／PDF ---------- */
+function openPortfolio(){
+  if(!S){return;}
+  save(); C.ensurePFStyle();
+  const o=$('btPf');
+  const fn=`學習歷程_${R.id}_${(S.student&&S.student.id)||'未登錄'}.pdf`;
+  o.innerHTML=`<div class="bt-pfwrap"><div class="bt-pfbar"><span>學習歷程預覽・${C.esc(R.door)}・${C.esc(R.name)}</span>
+    <button id="btPfJson">下載行為資料</button><button id="btPfPrint">列印</button><button class="pri" id="btPfDl">下載 PDF</button><button id="btPfClose">關閉</button></div>
+    <div class="bt-pfbody" id="btPfBody">${C.portfolioHTML([S],S.student)}</div></div>`;
+  $('btPfClose').onclick=()=>hideOv('btPf');
+  if(CFG.share){ ['btPfJson','btPfPrint','btPfDl'].forEach(id=>$(id).hidden=true); o.querySelector('.bt-pfbar span').textContent='學習歷程預覽（分享版不提供下載；請截圖保存）'; }
+  $('btPfPrint').onclick=()=>C.printHTML($('btPfBody').innerHTML,fn);
+  $('btPfJson').onclick=()=>{save();C.exportJSON(S.student,[S]);};
+  $('btPfDl').onclick=async()=>{const b=$('btPfDl');b.textContent='產生中…';b.disabled=true;
+    await C.exportPDF($('btPfBody').querySelector('.pf'),fn); b.textContent='下載 PDF';b.disabled=false; emit('RF','pdf','',true);};
+  showOv('btPf','RF');
+}
+BT.openPortfolio=openPortfolio;
+
+/* ---------- 離開 ---------- */
+BT.leave=function(){
+  const o=$('btLeave');
+  if(CFG.share){
+    o.innerHTML=`<div class="bt-card" style="margin-top:12vh"><h2>單間分享版</h2><div class="sub">這個連結只有本展間，沒有 AVPL 大廳。你的紀錄已存在這台裝置的瀏覽器。</div><div class="bt-btns"><button class="pri" id="btLvNo">繼續探索</button></div></div>`;
+    $('btLvNo').onclick=()=>hideOv('btLeave'); showOv('btLeave',null); return;
+  }
+  o.innerHTML=`<div class="bt-card" style="margin-top:12vh"><h2>回 AVPL 大廳？</h2>
+    <div class="sub">${S?'你在這間的學習歷程已自動儲存。':''}${S&&!S.done?'本展間任務還沒完成，之後可以再回來。':''}</div>
+    <div class="bt-btns"><button id="btLvNo">留在這裡</button><button class="pri" id="btLvYes">回大廳</button></div></div>`;
+  $('btLvNo').onclick=()=>hideOv('btLeave');
+  $('btLvYes').onclick=()=>{save();location.href='index.html';};
+  showOv('btLeave',null);
+};
+
+window.BT=BT;
+})();
+
+</script>
+<script src="three.r128.min.js"></script>
+<script src="touch-controls.js"></script>
+<script>
+/* ====================================================================
+   E2 規律・走進磁場（v2 旅程版）
+   沿用原版：厄斯特之柱（巨型載流直導線＋環形磁場箭頭）、安培隧道（螺線管）、
+             R 反轉電流、磁針儀表、POE、安培的三連問
+   ==================================================================== */
+(function(){
+const ACTS=[
+  {name:'第一幕・磁針與地球',top:0x0a1a3a,bot:0x2a6a8a,fog:0x10203a,hemiSky:0xa0d8ff,hemiGround:0x0a1420,hemi:0.7,sun:0xbfe8ff,sunI:0.55,stars:0.4,ground:0x0e1820,accent:'#5fd8ff'},
+  {name:'第二幕・走進磁場',top:0x02040c,bot:0x0c1a30,fog:0x061018,hemiSky:0x6fb8ff,hemiGround:0x060a14,hemi:0.5,sun:0x7fc8ff,sunI:0.35,stars:1.0,ground:0x0a1018,accent:'#5fd8ff'},
+  {name:'第三幕・安培的規則',top:0x1a2a5a,bot:0x6a8ac8,fog:0x283a5a,hemiSky:0xd0e8ff,hemiGround:0x1a2030,hemi:0.8,sun:0xd8f0ff,sunI:0.6,stars:0.3,ground:0x182028,accent:'#9ae8ff'}];
+const CT={
+  LEVELS:['','提取訊息','直接推論','詮釋整合','檢驗與評估'], ACTS,
+  PEOPLE:{
+    ampere:{name:'安培',role:'巴黎・1820',glyph:'安',color:'#5fd8ff',look:{robe:0x1e2a40,trim:0x5fd8ff,collar:0xf2ede0,hair:0x3a2a20}},
+    orsted:{name:'厄斯特',role:'哥本哈根・1820',glyph:'厄',color:'#ffb35c',look:{robe:0x2e3d5e,trim:0xffb35c,collar:0xf2ede0,hair:0x8a7a68},
+      chat:'我在講堂裡只看到磁針動了一下。在這裡，你可以看見整片磁場。'},
+    guide:{name:'展間導覽',role:'磁場步道',glyph:'✦',color:'#8ef0b0'}
+  },
+  HOST:'ampere',
+  HOST_AT:[[1.6,20.2],[-8.6,14.4],[-8.2,2.4],[4.6,10.6],[10.6,-1.0],[6.6,-14.6],[-2.8,-17.8],[-2.8,-17.8]],
+  HOST_CHAT:['先看看你腳下的磁針儀表——它一直在告訴你磁場往哪裡指。','先預測，再走進去。','繞著柱子走一圈，用雙腳畫出一條磁力線。','點「反轉電流」，看看每一枚箭頭。','走進隧道的正中央。','最後的三連問——考的是三維的右手。','五塊碎片拼起來，就是我的規則。','規律在你手上了。法拉第會把它變成會動的東西。'],
+  NPCS:[{who:'orsted',at:[-14.6,15.0]}],
+  STELE_NAME:'安培的石碑', LAW_WORD:'規則', L4_TITLE:'規律・你在磁場裡的足跡',
+  START_TOAST:'「別只看課本上的一個圈。走進去，站在磁場裡面。」——沿著發光的石板走',
+  ASM_DECOY_HINT:'有假碎片混進去了。回想厄斯特之柱：磁場是沿著導線直直延伸，還是繞著導線轉圈？拇指和四指各代表什麼？',
+  FINAL_AI:'（安培）規律在你手上了。法拉第在下一道門後——他會把這個規律變成會動的東西。',
+  CERT:{eyebrow:'AVPL遨遊宇宙・電流磁效應・規律',title:'磁 場 漫 步 證 書',lead:'走進磁場裡面，親手確認了',big:'右手定則',
+    line:'直導線的磁場是同心圓：右手拇指沿電流，四指彎曲的方向就是磁場方向',signs:['André-Marie Ampère','H. C. Ørsted'],seal:'安培',next:'規律找到了。應用呢？——法拉第'},
+  LAST_Q:['電流反向時，','直導線周圍的磁場','有什麼改變、什麼沒變？','','（用右手定則說明，','把推理告訴 AI 老師。）'],
+  FALLBACK:{0:['先和大門口的安培說說話。'],
+    1:['磁針的 N 極指的方向，就是那裡的磁場方向。','沒有電流時，儀表指向哪裡？為什麼？'],
+    2:['站著不動是看不出場的形狀的——繞著柱子走一圈。','用右手握住想像中的柱：拇指沿電流，四指的方向就在你身邊的箭頭上。'],
+    3:['點「反轉電流」之前，先說出你腳邊這片箭頭會怎麼變。','電流反向後，箭頭的「形狀」變了嗎？「方向」呢？'],
+    4:['在隧道裡，箭頭是不是都指向同一個方向？','螺線管很像一根什麼？'],
+    5:['拇指沿電流，四指的方向就是答案。','站在柱的哪一側，就用那一側的四指方向。'],
+    6:['磁場是繞著導線的圈，還是沿著導線的直線？']},
+  STATIONS:[
+    {id:'gate',act:0,name:'磁場步道入口',label:'巴黎・1820 年秋',npc:'ampere',task:'talk',steps:[],piece:null,
+     text:'1820 年 9 月，厄斯特的消息傳到巴黎。安培一週內就提出：電流產生的磁場有固定的方向規則。',
+     observe:'聽安培介紹這座步道。',learn:'磁場看不見，但磁針可以替我們看。',pre:'課本上的一個圈，只是切片。',
+     talk:[{who:'ampere',text:'我是安培。厄斯特讓磁針動了一下；我想知道的是：整片磁場長什麼樣子？'},
+       {who:'ampere',text:'這座步道把磁場放大了。藍色的箭頭就是磁場，左下角的儀表是你的磁針。'},
+       {who:'ampere',text:'走過五站，答對提問就有碎片。集滿五塊，拼回我的規則。'}],retry:''},
+    {id:'poe',act:0,name:'先預測',label:'羅盤廣場',npc:'ampere',task:'poe',steps:[1,2,3],piece:0,
+     text:'一枚磁針放在哪裡，它的 N 極就指向那裡的磁場方向。現在，這裡只有地球的磁場。',
+     observe:'看左下角的磁針儀表，並在進場前做一個預測。',
+     learn:'磁場方向的定義：磁針 N 極在那一點所指的方向。沒有電流時，磁針受地磁作用指向北方。',pre:'在走進磁場之前，先猜。',
+     talk:[{who:'ampere',text:'左下角的儀表，就是你隨身帶著的磁針。它指的方向，就是你所在位置的磁場方向。'},
+       {who:'ampere',text:'在走進磁場之前，先做一個預測。'}],
+     retry:'回到羅盤廣場：沒有電流時，儀表指向哪裡？'},
+    {id:'pillar',act:1,name:'厄斯特之柱',label:'巨型直導線',npc:null,task:'walk',steps:[4,5,6],piece:1,
+     text:'一根巨大的直導線豎在步道旁，電流向上流。它周圍的藍色箭頭，就是電流產生的磁場。',
+     observe:'繞柱子走一整圈，再站在柱旁抬頭看。',
+     learn:'直導線的磁場是以導線為圓心的同心圓；離導線越遠，磁場越弱。',pre:'用雙腳畫出一條磁力線。',
+     talk:[{who:'guide',text:'繞著厄斯特之柱走一整圈，看你的儀表怎麼轉。然後站在柱旁，抬頭往上看。'}],
+     retry:'回到柱旁，繞一圈：儀表的箭頭一直和你走的圓圈怎樣？'},
+    {id:'flip',act:1,name:'反轉電流',label:'控制鈕',npc:null,task:'flip',steps:[7,8,9],piece:2,
+     text:'點「反轉電流」，柱子和隧道裡的電流會同時反向。',
+     observe:'先說出你預期箭頭會怎麼變，再點「反轉電流」。',
+     learn:'電流反向，各處的磁場方向全部反過來，但磁場的形狀（同心圓）不變。',pre:'電流一反，全場皆反？',
+     talk:[{who:'guide',text:'點「反轉電流」 之前，先在心裡預測：你身邊的箭頭會怎麼變？然後點「反轉電流」。'}],
+     retry:'再按一次 R，盯著同一枚箭頭看：它的方向變了嗎？它還在同一個圓上嗎？'},
+    {id:'tunnel',act:1,name:'安培隧道',label:'巨型螺線管',npc:null,task:'tunnel',steps:[10,11,12],piece:3,
+     text:'把導線繞成一圈一圈的線圈，就是螺線管。每一圈的磁場在中心疊加起來。',
+     observe:'走進隧道的正中央，看儀表和箭頭。',
+     learn:'螺線管內部的磁場幾乎均勻、方向與軸平行；外部像一根條形磁鐵。右手四指沿電流繞向，拇指指向 N 極。',pre:'把直線繞成圈，磁場會怎樣？',
+     talk:[{who:'guide',text:'安培隧道是一個巨大的螺線管。走進它的正中央。'}],
+     retry:'回到隧道中央：裡面的箭頭方向一致嗎？'},
+    {id:'triple',act:2,name:'安培的三連問',label:'黎明的講台',npc:'ampere',task:'triple',steps:[13,14,15],piece:4,
+     text:'規則要在任何位置都能用。安培的三連問會隨機給你電流方向和站的位置，連續答對三題才算數。',
+     observe:'完成安培的三連問，再回答最後三題。',
+     learn:'只要知道電流方向，右手定則能預測任何位置的磁場方向；B 與電流成正比、與距離成反比。',pre:'三維的右手。',
+     talk:[{who:'ampere',text:'天亮了。規則要在任何位置都能用，才算真的懂。'},{who:'ampere',text:'三連問：連續答對三題。答錯會重新計數。'}],
+     retry:'把右手舉起來比一次：拇指沿電流，你站的那一側，四指朝哪裡？'}
+  ],
+  Q:[
+    {no:1,type:'tf',level:1,prompt:'磁場中某一點的磁場方向，就是磁針放在那裡時 N 極所指的方向。',answer:true,why:'這正是磁場方向的定義。',
+     hint:'儀表上的箭頭代表什麼？',evidence:'磁針儀表',explain:'磁針是磁場的探測器：N 極指向＝磁場方向。'},
+    {no:2,type:'choice',level:1,prompt:'沒有任何電流時，你的磁針儀表指向北方。這是因為——',options:['地球本身有磁場','柱子裡還有一點電流','磁針被北極星吸引','儀表壞了'],ans:0,
+     why:['正確。','柱子沒有通電時，沒有電流。','星星不會吸引磁針。','儀表正常。'],hint:'羅盤平常為什麼指北？',evidence:'羅盤廣場的儀表讀數',explain:'地磁一直都在，電流的磁場要和它疊加。'},
+    {no:3,type:'choice',level:2,prompt:'一條水平導線通有向北的電流，導線正下方的磁針，N 極會偏向——',options:['西','東','北','南'],ans:0,
+     why:['正確：右手拇指朝北，導線下方的四指朝西。','右手比一次：拇指朝北，手握住導線，下方的手指朝哪裡？','電流方向不是磁場方向。','磁場是繞著導線的。'],
+     hint:'這就是厄斯特的實驗。',evidence:'第一間：導線上方・電流向北 → 西偏',explain:'導線在上、電流向北 → N 極偏西。'},
+    {no:4,type:'choice',level:2,prompt:'繞著厄斯特之柱走一圈時，你看到直導線周圍的磁力線是——',options:['以導線為圓心的同心圓','從導線向外放射的直線','和導線平行的直線','一團雜亂的方向'],ans:0,
+     why:['正確。','箭頭不是向外指，而是繞著柱子轉。','箭頭是水平繞圈，不是沿著柱子上下。','每一圈的方向都很一致。'],
+     hint:'回想你繞圈時，儀表一直和你的路線保持什麼關係？',evidence:'厄斯特之柱的箭頭',explain:'課本上的一個圓，只是這個圓柱面族的一個切片。'},
+    {no:5,type:'choice',level:3,prompt:'柱中電流向上。站在柱子的東側時，你所在位置的磁場指向——',options:['北','南','東','西'],ans:0,
+     why:['正確：從上往下看是逆時針，東側朝北。','反了：電流向上，從上往下看磁場是逆時針。','磁場是繞著柱子，不是遠離柱子。','磁場不是指向柱子。'],
+     hint:'右手拇指朝上，四指在東側朝哪裡？',evidence:'厄斯特之柱的箭頭與儀表',explain:'電流向上 → 從上方俯視，磁場逆時針繞行；東側朝北。'},
+    {no:6,type:'tf',level:3,prompt:'離直導線越遠，電流產生的磁場越弱。',answer:true,why:'B 與距離成反比：越外圈的箭頭顏色越暗。',
+     hint:'比較內圈和外圈箭頭的亮度。',evidence:'箭頭亮度隨距離變暗',explain:'直導線的磁場 B∝I／r。'},
+    {no:7,type:'choice',level:2,prompt:'點「反轉電流」讓電流反向之後，柱子周圍的磁場——',options:['各處方向全部反過來，形狀仍是同心圓','形狀變成放射狀','只有靠近柱子的地方反過來','完全消失'],ans:0,
+     why:['正確。','形狀沒變。','全場一起反過來。','電流還在，磁場還在。'],hint:'回想點「反轉電流」 那一刻。',evidence:'反轉電流前後的箭頭',explain:'電流一反、全場皆反，但仍是同心圓。'},
+    {no:8,type:'multi',level:3,prompt:'電流反向時，下列哪些「沒有改變」？',options:['磁力線的形狀（同心圓）','各處磁場的強弱','各處磁場的方向','磁場的圓心位置'],answers:[0,1,3],
+     whyWrong:'只有方向反過來；形狀、強弱、圓心都不變。',hint:'哪一項被 R 改變了？',evidence:'反轉電流前後的箭頭',explain:'電流大小不變，所以強弱不變；只有方向翻轉。'},
+    {no:9,type:'choice',level:3,prompt:'電流改為向下。站在柱子的西側時，磁場指向——',options:['北','南','東','西'],ans:0,
+     why:['正確：電流向下，從上往下看是順時針；西側朝北。','比一次：拇指朝下，西側的四指朝哪裡？','磁場不會遠離柱子。','磁場不會指向柱子。'],
+     hint:'拇指朝下，四指在西側朝哪裡？',evidence:'反轉後的箭頭',explain:'電流向下 → 俯視順時針；西側朝北。'},
+    {no:10,type:'choice',level:2,prompt:'站在安培隧道正中央時，裡面的磁場——',options:['方向幾乎一致、與隧道的軸平行','繞著你轉圈','從中心向外放射','完全沒有磁場'],ans:0,
+     why:['正確。','繞圈的是單根直導線的磁場。','螺線管內部不是放射狀。','螺線管中心的磁場最強也最均勻。'],hint:'隧道裡的箭頭朝哪裡？',evidence:'安培隧道內的箭頭與儀表',explain:'每一圈線圈的磁場在中心疊加，形成均勻磁場。'},
+    {no:11,type:'choice',level:3,prompt:'用右手握住螺線管，四指沿著電流的繞行方向，拇指所指的那一端是——',options:['N 極','S 極','沒有磁極','兩端都是 N 極'],ans:0,
+     why:['正確。','拇指指的是 N 極。','螺線管外部的磁場像條形磁鐵，有兩極。','兩端一 N 一 S。'],hint:'螺線管很像一根條形磁鐵。',evidence:'隧道外的磁力線',explain:'螺線管的右手定則：四指＝電流，拇指＝N 極（內部磁場方向）。'},
+    {no:12,type:'tf',level:3,prompt:'增加螺線管的匝數或電流，管內的磁場會變強。',answer:true,why:'每一圈都貢獻磁場；圈數越多、電流越大，疊加越強。',
+     hint:'磁場是每一圈疊起來的。',evidence:'螺線管：B 與匝數密度、電流成正比',explain:'這就是下一間電磁起重機的原理。'},
+    {no:13,type:'choice',level:3,prompt:'一根直導線垂直穿過桌面，電流向下。從上往下看，導線周圍的磁場方向是——',options:['順時針','逆時針','向外放射','向內集中'],ans:0,
+     why:['正確。','那是電流向上的情形。','磁場繞著導線轉，不是放射。','磁場繞著導線轉。'],hint:'拇指朝下（遠離你的眼睛）。',evidence:'右手定則',explain:'電流朝下（遠離觀察者），磁場順時針。'},
+    {no:14,type:'choice',level:3,prompt:'電流不變，離導線的距離變為 2 倍，該處的磁場變為原來的——',options:['1/2','1/4','2 倍','不變'],ans:0,
+     why:['正確：B∝I／r。','那是平方反比——直導線是一次方反比。','越遠應該越弱。','越遠越弱。'],hint:'直導線：B 與距離成反比。',evidence:'箭頭亮度隨距離變暗',explain:'B∝1／r，距離 2 倍，磁場 1/2。'},
+    {no:15,type:'choice',level:4,prompt:'電磁鐵（螺線管加鐵芯）和永久磁鐵相比，最重要的優點是——',options:['可以用開關控制有無磁性，並用電流大小調整強弱','永遠不需要電','磁性永遠不會消失','可以吸引所有金屬，包括銅和鋁'],ans:0,
+     why:['正確。','電磁鐵需要電流。','斷電後磁性就消失——這正是它的優點。','銅、鋁不會被磁鐵吸引。'],hint:'電流可以開、關、調大小。',evidence:'螺線管：B 與電流成正比',explain:'可控制的磁場——起重機、喇叭、電鈴都用它。'}
+  ],
+  PIECES:[{text:'直導線的磁場',glyph:'B'},{text:'是以導線為圓心的同心圓，',glyph:'◎'},{text:'方向由右手定則決定：',glyph:'✋'},{text:'拇指指向電流，',glyph:'I'},{text:'四指彎曲為磁場方向',glyph:'↻'}],
+  DECOYS:['是沿著導線直直延伸的直線，','四指指向電流，'],
+  FINAL_TALK:[{who:'orsted',text:'我只看到一根針動了一下。你卻在磁場裡面走了一圈。'},
+    {who:'ampere',text:'拇指沿電流，四指就是磁場——在任何位置都能用。'},
+    {who:'ampere',text:'下一道門後是法拉第的工坊。他會讓這個規則動起來。'}],
+  RANKS:[[40,'磁場步道的領航員'],[30,'安培的得力助手'],[0,'步道上的新手']]
+};
+window.AVPL_ROOM={
+  id:'E2', edition:'磁場步道版', gateName:'磁場步道 FIELD', content:CT,
+  subtitle:'磁場步道版：走進巨大的磁場，繞柱、反轉、穿越隧道，拼回右手定則',
+  aiTopic:'本展間是「走進磁場」：學生在巨型載流直導線與螺線管周圍行走，探究直導線同心圓磁場、右手定則、電流反向、螺線管內均勻磁場。',
+  theme:{accent:'#5fd8ff',plaza:0x16222e,ring:0x2a5f86,stoneLit:0x5fd8ff},
+  initR:{poe:null,circle:false,lookUp:false,flips:0,tunnel:false,quiz:0,quizBest:0,quizTries:0,pillarT:0},
+  build(A){
+    const {THREE,CX,addL,add,mat,labelSprite,V3,$}=A, R=()=>A.R;
+    const cross=(a,b)=>V3(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+    const dirLabel=v=>Math.abs(v.x)>Math.abs(v.z)?(v.x>0?'東':'西'):(v.z>0?'南':'北');
+    let sign=1;
+    /* 羅盤廣場（站 1）：地上的大羅盤 */
+    const compassG=new THREE.Group(); compassG.position.set(CX-13,0.05,11.4); A.scene.add(compassG);
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(1.8,40),new THREE.MeshStandardMaterial({color:0xd8cfa8,roughness:0.7})); disc.rotation.x=-Math.PI/2; compassG.add(disc);
+    const cN=new THREE.Mesh(new THREE.ConeGeometry(0.22,1.5,4),new THREE.MeshBasicMaterial({color:0xd23c2a})); cN.rotation.x=-Math.PI/2; cN.position.set(0,0.1,-0.75); compassG.add(cN);
+    const cS=new THREE.Mesh(new THREE.ConeGeometry(0.22,1.5,4),new THREE.MeshBasicMaterial({color:0xe8e8e8})); cS.rotation.x=Math.PI/2; cS.position.set(0,0.1,0.75); compassG.add(cS);
+    labelSprite('北',CX-13,1.0,11.4-2.3,'#ff6a5c',0.8);
+    /* 厄斯特之柱 */
+    const WIRE={x:-19,z:-4,h:16,r:0.5}, SOL={x:18,z:-8,L:14,R:2.6,ax:2.6,turns:9};
+    const copper=new THREE.MeshStandardMaterial({color:0x8a4a1c,emissive:0xff9a3c,emissiveIntensity:0.55,roughness:0.35});
+    addL(new THREE.Mesh(new THREE.CylinderGeometry(WIRE.r,WIRE.r,WIRE.h,20),copper),WIRE.x,WIRE.h/2,WIRE.z);
+    [0.4,WIRE.h].forEach(y=>addL(new THREE.Mesh(new THREE.SphereGeometry(0.8,16,12),new THREE.MeshBasicMaterial({color:0xffb35c})),WIRE.x,y,WIRE.z));
+    labelSprite('厄斯特之柱',CX+WIRE.x,WIRE.h+1.6,WIRE.z,'#ffb35c',3.2); A.addCollider(WIRE.x,WIRE.z,1.3);
+    /* 安培隧道：沿 z 軸的螺線管 */
+    const pts=[]; for(let i=0;i<=600;i++){const t=i/600,th=t*Math.PI*2*SOL.turns; pts.push(V3(CX+SOL.x+Math.cos(th)*SOL.R,SOL.ax+Math.sin(th)*SOL.R,SOL.z-SOL.L/2+t*SOL.L));}
+    A.scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),700,0.16,8),copper.clone()));
+    labelSprite('安培隧道',CX+SOL.x,SOL.ax+SOL.R+1.4,SOL.z,'#5fd8ff',3.0);
+    /* 磁場箭頭 */
+    const arrows=[], add_=(pos,dirFn,bright)=>arrows.push({pos,dirFn,bright});
+    for(const Rr of [2.0,3.4,5.0,6.8]){const bright=Math.min(1,2.0/Rr);
+      for(const H of [1.4,3.8,6.2,8.6,11]) for(let k=0;k<14;k++){const phi=k/14*Math.PI*2, radial=V3(Math.cos(phi),0,Math.sin(phi));
+        add_(V3(CX+WIRE.x+radial.x*Rr,H,WIRE.z+radial.z*Rr),s=>cross(V3(0,s,0),radial).normalize(),bright);}
+      for(const H of [1.4,3.8,6.2,8.6,11]){const p=[];for(let k=0;k<=64;k++){const a=k/64*Math.PI*2;p.push(V3(CX+WIRE.x+Math.cos(a)*Rr,H,WIRE.z+Math.sin(a)*Rr));}
+        A.scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:0x2a5f86,transparent:true,opacity:0.14+0.5/Rr})));}}
+    for(let zi=0;zi<7;zi++){const z=SOL.z-SOL.L/2+1.4+zi*(SOL.L-2.8)/6;
+      add_(V3(CX+SOL.x,SOL.ax,z),s=>V3(0,0,s),1);
+      for(let k=0;k<6;k++){const a=k/6*Math.PI*2; add_(V3(CX+SOL.x+Math.cos(a)*1.4,SOL.ax+Math.sin(a)*1.4,z),s=>V3(0,0,s),0.85);}}
+    for(const n of [V3(0,1,0),V3(1,0,0),V3(-1,0,0)]) for(let k=0;k<12;k++){const t=(k+0.5)/12*Math.PI;
+      const P=t=>V3(CX+SOL.x,SOL.ax,SOL.z+Math.cos(t)*(SOL.L/2+2)).addScaledVector(n,2.0+Math.sin(t)*5);
+      const pos=P(t), tan=P(t+0.02).sub(pos).normalize(); add_(pos,s=>tan.clone().multiplyScalar(s),0.3);}
+    const N=arrows.length, up=V3(0,1,0), _q=new THREE.Quaternion(), _m=new THREE.Matrix4(), _s=V3(1,1,1), _c=new THREE.Color();
+    const C1=new THREE.Color(0x5fd8ff), C0=new THREE.Color(0x123044);
+    const shaft=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05,0.05,0.62,6),new THREE.MeshBasicMaterial({color:0xffffff}),N);
+    const head=new THREE.InstancedMesh(new THREE.ConeGeometry(0.15,0.4,8),new THREE.MeshBasicMaterial({color:0xffffff}),N);
+    A.scene.add(shaft,head);
+    function rebuildArrows(){for(let i=0;i<N;i++){const a=arrows[i], d=a.dirFn(sign); _q.setFromUnitVectors(up,d);
+      _m.compose(a.pos.clone().addScaledVector(d,-0.18),_q,_s); shaft.setMatrixAt(i,_m); _m.compose(a.pos.clone().addScaledVector(d,0.28),_q,_s); head.setMatrixAt(i,_m);
+      _c.copy(C0).lerp(C1,a.bright); shaft.setColorAt(i,_c); head.setColorAt(i,_c);}
+      shaft.instanceMatrix.needsUpdate=head.instanceMatrix.needsUpdate=true; shaft.instanceColor.needsUpdate=head.instanceColor.needsUpdate=true;}
+    rebuildArrows();
+    const NW=20, wp=new THREE.InstancedMesh(new THREE.SphereGeometry(0.14,8,6),new THREE.MeshBasicMaterial({color:0xffd9a0}),NW); A.scene.add(wp);
+    const wph=Array.from({length:NW},(_,i)=>i/NW);
+    const NS_=50, sp=new THREE.InstancedMesh(new THREE.SphereGeometry(0.13,8,6),new THREE.MeshBasicMaterial({color:0xffd9a0}),NS_); A.scene.add(sp);
+    const sph=Array.from({length:NS_},(_,i)=>i/NS_);
+    /* 黎明講台（站 5） */
+    addL(new THREE.Mesh(new THREE.BoxGeometry(4,0.6,3),mat(0x22303e)),9,0.3,-20); labelSprite('安培的講台',CX+9,2.2,-20,'#9ae8ff',2.6); A.addCollider(9,-20,2.6);
+
+    /* 反轉電流 */
+    function flip(){
+      if(!A.inMain()) return;
+      if(A.station()<3){A.toast('沿著發光的石板走：到「反轉電流」那一站再試');return;}
+      sign*=-1; rebuildArrows(); $('currentDirText').textContent=sign>0?'柱：向上　隧道內 B：向南':'柱：向下　隧道內 B：向北';
+      const r=R(); r.flips++; A.save(); lamps();
+      A.toast(sign>0?'電流恢復正向——全場翻回':'電流反轉——看看每一枚箭頭');
+      if(r.flips===1&&A.station()===3) setTimeout(()=>A.taskComplete('電流一反、全場皆反'),1600);
+    }
+    $('flipBtn').addEventListener('click',flip);
+    /* POE */
+    function openPOE(){
+      if(R().poe){A.toast('預測已記下');return;}
+      A.openModal(`<h2>先預測，再進場</h2><div class="sub">POE・預測—觀察—解釋</div>
+        <p>一條<b>水平導線</b>通有<b>向北</b>的電流。<br>導線<b>正下方</b>的磁針，N 極會偏向哪裡？</p>
+        <div class="opts"><button data-a="北">北</button><button data-a="南">南</button><button data-a="東">東</button><button data-a="西">西</button></div>`);
+      A.md().querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{R().poe=b.dataset.a;A.save();A.closeModal();
+        if(b.dataset.a!=='西') A.aiPush('bot','（AI 老師）你的預測是「'+b.dataset.a+'」。等一下走到厄斯特之柱旁，親眼看看箭頭指向哪裡，再回來想想。');
+        A.taskComplete('預測記下了');});
+    }
+    /* 三連問 */
+    function openTriple(){
+      const r=R(), sides={'東':V3(1,0,0),'西':V3(-1,0,0),'南':V3(0,0,1),'北':V3(0,0,-1)};
+      const sideName=Object.keys(sides)[Math.floor(Math.random()*4)], s=Math.random()<0.5?1:-1, correct=dirLabel(cross(V3(0,s,0),sides[sideName]));
+      A.openModal(`<h2>安培的三連問（${r.quiz+1}／3）</h2><div class="sub">答錯會重新計數——這裡考的是三維的手</div>
+        <p>柱中電流<b>向${s>0?'上':'下'}</b>。你站在柱的<b>${sideName}側</b>。<br>此處磁場 B 指向哪裡？</p>
+        <div class="opts"><button data-a="北">北</button><button data-a="南">南</button><button data-a="東">東</button><button data-a="西">西</button></div>`);
+      A.md().querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{A.closeModal(); r.quizTries++;
+        if(b.dataset.a===correct){r.quiz++; r.quizBest=Math.max(r.quizBest,r.quiz); A.sfx('good');
+          if(r.quiz>=3){A.save();A.taskComplete('三連答對');} else {A.toast('✓ 正確（'+r.quiz+'／3）');A.save();setTimeout(openTriple,700);}}
+        else{r.quiz=0;A.sfx('bad');A.save();A.toast('不對——實際上指向'+correct+'。用右手比一次：拇指沿電流，四指就是答案。重新開始三連問',true);setTimeout(openTriple,1700);}});
+    }
+    function lamps(){const r=R();[r.circle,r.lookUp,r.flips>0,r.tunnel].forEach((d,i)=>document.querySelectorAll(`[data-tk="e2-${i}"]`).forEach(el=>el.classList.toggle('done',!!d)));}
+    /* 磁針儀表 */
+    const dial=$('dial').getContext('2d'), _f=V3(0,0,0), _B=V3(0,0,0);
+    function fieldAt2(p){
+      const B=V3(0,0,-0.55);
+      const rx=p.x-(CX+WIRE.x), rz=p.z-WIRE.z, rr=Math.hypot(rx,rz);
+      if(rr>WIRE.r){const k=6/rr; B.x+=sign*(rz/rr)*k; B.z+=-sign*(rx/rr)*k;}
+      const lx=p.x-(CX+SOL.x), dz=p.z-SOL.z, sr=Math.hypot(lx,p.y-SOL.ax);
+      if(Math.abs(dz)<SOL.L/2&&sr<SOL.R) B.z+=sign*10;
+      return B;
+    }
+    function drawDial(B){
+      const g=dial,S=212,c=S/2; g.clearRect(0,0,S,S);
+      g.fillStyle='rgba(10,16,32,0.72)';g.beginPath();g.arc(c,c,c-7,0,Math.PI*2);g.fill();
+      g.strokeStyle='rgba(120,170,255,0.35)';g.lineWidth=2;g.beginPath();g.arc(c,c,c-6,0,Math.PI*2);g.stroke();
+      g.fillStyle='rgba(142,163,196,0.8)';g.font='17px sans-serif';g.textAlign='center';g.fillText('前',c,26);
+      const mag=Math.hypot(B.x,B.z); A.camera.getWorldDirection(_f); _f.y=0;
+      if(_f.lengthSq()<1e-4||mag<0.02){g.fillText('—',c,c+5);return;}
+      _f.normalize(); const phi=Math.atan2(_f.x*B.z-_f.z*B.x,_f.x*B.x+_f.z*B.z);
+      g.save();g.translate(c,c);g.rotate(phi); const L=54*Math.min(1,0.4+mag*0.15);
+      g.strokeStyle='#5fd8ff';g.lineWidth=4.5;g.lineCap='round';g.shadowColor='#5fd8ff';g.shadowBlur=10;
+      g.beginPath();g.moveTo(0,16);g.lineTo(0,-L);g.stroke();g.fillStyle='#5fd8ff';g.beginPath();g.moveTo(0,-L-12);g.lineTo(-7,-L+2);g.lineTo(7,-L+2);g.closePath();g.fill();g.restore();
+      g.fillStyle='#5fd8ff';g.font='13px sans-serif';g.fillText('B',c,c+46);
+    }
+    let circleAcc=0,lastTheta=null,lookT=0,showHud=false;
+    return {
+      panels:['p2task'], panel:()=>A.station()>=2?'p2task':null, refreshPanel:lamps,
+      onKey:e=>{if(e.code==='KeyR') flip();},
+      tasks:{
+        poe:{done:()=>!!R().poe,label:'回答：先預測',act:openPOE,what:()=>'進場前先預測'},
+        walk:{done:()=>R().circle&&R().lookUp,label:'閱讀：厄斯特之柱說明',act:()=>A.toast('繞柱子走一整圈，再站在柱旁抬頭看'),what:()=>`繞柱一圈 ${R().circle?'✓':'…'}・抬頭看 ${R().lookUp?'✓':'…'}`},
+        flip:{done:()=>R().flips>0,label:'閱讀：反轉電流說明',act:()=>A.toast('先預測箭頭會怎麼變，再點「反轉電流」'),what:()=>'點「反轉電流」'},
+        tunnel:{done:()=>R().tunnel,label:'閱讀：安培隧道說明',act:()=>A.toast('走進螺線管隧道的正中央'),what:()=>'走進隧道中央'},
+        triple:{done:()=>R().quiz>=3,label:'回答：安培的三連問',act:openTriple,what:()=>`三連問 ${R().quiz}／3`}
+      },
+      update(dt,t){
+        const on=A.started()&&A.inMain();
+        if(on!==showHud){showHud=on;['dialWrap','currentState','flipBtn'].forEach(id=>$(id).style.display=on?'block':'none');}
+        for(let i=0;i<NW;i++){wph[i]=(wph[i]+sign*dt*0.35+1)%1;_m.makeTranslation(CX+WIRE.x,wph[i]*WIRE.h,WIRE.z);wp.setMatrixAt(i,_m);} wp.instanceMatrix.needsUpdate=true;
+        for(let j=0;j<NS_;j++){sph[j]=(sph[j]+sign*dt*0.05+1)%1;const tt=sph[j],th=tt*Math.PI*2*SOL.turns;
+          _m.makeTranslation(CX+SOL.x+Math.cos(th)*SOL.R,SOL.ax+Math.sin(th)*SOL.R,SOL.z-SOL.L/2+tt*SOL.L);sp.setMatrixAt(j,_m);} sp.instanceMatrix.needsUpdate=true;
+        if(!on) return;
+        const cam=A.camera, px=cam.position.x, pz=cam.position.z, B=fieldAt2(cam.position);
+        drawDial(B);
+        const ang=Math.atan2(B.x,-B.z); compassG.rotation.y=-ang;
+        const r=R(), wr=Math.hypot(px-(CX+WIRE.x),pz-WIRE.z);
+        if(A.station()>=2){
+          if(wr<10){const th=Math.atan2(pz-WIRE.z,px-(CX+WIRE.x)); if(lastTheta!==null){let d=th-lastTheta;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;circleAcc+=d;
+              if(!r.circle&&Math.abs(circleAcc)>Math.PI*1.9){r.circle=true;A.save();lamps();A.toast('✓ 你剛用雙腳畫出一條磁力線');}} lastTheta=th; r.pillarT+=dt;}
+          else lastTheta=null;
+          if(wr<9&&cam.rotation.x>0.55){lookT+=dt;if(lookT>1&&!r.lookUp){r.lookUp=true;A.save();lamps();A.toast('✓ 圓柱面族——課本那個圈只是切片');}} else lookT=0;
+          if(r.circle&&r.lookUp&&A.station()===2&&!r._walkMsg){r._walkMsg=true;A.taskComplete('繞柱一圈、抬頭看見圓柱面族');}
+          if(!r.tunnel&&Math.abs(px-(CX+SOL.x))<1.6&&Math.abs(pz-SOL.z)<3){r.tunnel=true;A.save();lamps(); if(A.station()===4) A.taskComplete('你站在箭頭隧道的正中央'); else A.toast('✓ 你走進了安培隧道');}
+        }
+      },
+      onBegin:()=>{lamps();},
+      l4Lines:()=>{const r=R();return [`POE 預測：「${r.poe||'未答'}」${r.poe==='西'?'（正確）':r.poe?'（正解：西）':''}`,`在厄斯特之柱旁停留約 ${Math.round(r.pillarT)} 秒`,
+        r.circle?'✓ 繞柱一圈':'－ 未繞柱一圈', r.lookUp?'✓ 柱旁抬頭':'－ 未抬頭', `反轉電流 ${r.flips} 次`, r.tunnel?'✓ 走進安培隧道':'－ 未進隧道',`三連問：作答 ${r.quizTries} 次，最佳連對 ${r.quizBest}`];},
+      certStats:()=>`反轉電流 ${R().flips} 次　三連問作答 ${R().quizTries} 次`,
+      brief:()=>{const r=R();return `POE：${r.poe||'未答'}；繞柱：${r.circle}；抬頭：${r.lookUp}；反轉 ${r.flips} 次；隧道：${r.tunnel}；三連問連對 ${r.quiz}。目前電流方向：${sign>0?'柱向上':'柱向下'}。`;},
+      debug:n=>{const r=R();if(n==='poe')r.poe='西';if(n==='walk'){r.circle=true;r.lookUp=true;}if(n==='flip')r.flips=1;if(n==='tunnel')r.tunnel=true;if(n==='triple')r.quiz=3;A.save();lamps();}
+    };
+  }
+};
+})();
+
+</script>
+<script>
+(function(){
+'use strict';
+/* ====================================================================
+   AVPL 九間展間・旅程引擎（v2）
+   設計借鏡〈蓮境尋心〉：三幕氛圍｜發光路徑＋羅盤＋自動前往｜RPG 對話｜
+   每站：任務 → 三道分層提問（三顆心、逐選項解析）→ 定律碎片 → 石碑拼組 → 證書
+   行為編碼沿用 BT（RD/EX/AI/NV/OB/RF/ID），與原版展間、大廳、LSA 相容。
+   各展間的內容與操作由 window.AVPL_ROOM 提供（見 room-*.js）。
+   ==================================================================== */
+const C=window.BTCore, ROOM=window.AVPL_ROOM, CT=ROOM.content;
+const $=id=>document.getElementById(id);
+const esc=C.esc;
+const TEACHER=/[?&]teacher=1/.test(location.search);
+const LEVEL=C.ROOM_MAP[ROOM.id].level, MAIN=LEVEL;
+if(!window.THREE){
+  const n=document.querySelector('.intro-note');
+  if(n) n.insertAdjacentHTML('afterbegin','<b style="color:#ff9a7a">3D 引擎載入失敗（請確認網路可連到 cdnjs.cloudflare.com），請重新整理。</b><br>');
+  return;
+}
+(function(){const h=document.querySelector('.intro-card h2');if(h)h.textContent=ROOM.subtitle;
+  document.title=document.title.replace('｜',`（${ROOM.edition}）｜`);
+  const e=document.querySelector('.intro-card .eyebrow'); if(e) e.textContent+=`｜${ROOM.edition}`;})();
+const TH=Object.assign({hedge:0x1d3324,plaza:0x2a2f3a,ring:0x8a7440,stoneLit:0xe8c46a,stoneDone:0x5f7fae,stoneOff:0x1d2536,accent:'#ffd27a',hills:0x0b1018},ROOM.theme||{});
+
+/* ================= 設定／存檔 ================= */
+function rs(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function ws(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+const SET_KEY='avpl-v2-settings', SAVE_KEY=`avpl-${ROOM.id.toLowerCase()}v2-save-v1`;
+const settings=Object.assign({sound:true,volume:0.35,quality:'std',calm:matchMedia('(prefers-reduced-motion: reduce)').matches},rs(SET_KEY,{}));
+const fresh=()=>({v:1,sid:'',station:0,cleared:[],qIndex:0,hp:3,answers:{},pieces:{},tasks:{},
+  assembled:false,asmTries:0,hints:0,seen:[],certAt:null,r:JSON.parse(JSON.stringify(ROOM.initR||{}))});
+let G=fresh();
+function sid(){const s=C.getStudent()||{};return s.id||'';}
+function save(){G.sid=sid();const all=rs(SAVE_KEY,{});all[G.sid||'_']=G;ws(SAVE_KEY,all);}
+function loadSaved(){const all=rs(SAVE_KEY,{});const g=all[sid()||'_'];if(!g||g.v!==1)return null;
+  const f=fresh(); const out=Object.assign(f,g); out.r=Object.assign(f.r,g.r||{}); return out;}
+
+/* ================= 音效 ================= */
+let AC=null;
+function sfx(kind){
+  if(!settings.sound) return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const seq={good:[[660,.09],[880,.14]],bad:[[220,.18]],collect:[[784,.07],[988,.07],[1319,.16]],win:[[523,.12],[659,.12],[784,.12],[1047,.3]],tick:[[1200,.03]]}[kind]||[];
+    let t=AC.currentTime;
+    seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='bad'?'sawtooth':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25*settings.volume+0.0001,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+0.02);t+=d*0.9;});
+  }catch(e){}
+}
+
+/* ================= 基礎場景 ================= */
+const canvas=$('scene');
+let renderer;
+try {
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+} catch (error) {
+  $('startBtn').disabled=true;
+  $('startBtn').textContent='無法啟動 3D 展間';
+  document.querySelector('.intro-note').textContent='這個瀏覽器目前無法使用 WebGL。請在支援 WebGL 的瀏覽器中開啟展間。';
+  console.error(error);
+  return;
+}
+const PR={high:2,std:1.25,low:0.85};
+function applyQuality(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,PR[settings.quality]||1.25));renderer.setSize(innerWidth,innerHeight);}
+applyQuality();
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x05070f);
+scene.fog=new THREE.FogExp2(0x070b18,0.011);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,700); window.__BT_cam=camera;
+camera.rotation.order='YXZ';
+const hemi=new THREE.HemisphereLight(0x8fb0ff,0x0a0f1e,0.55); scene.add(hemi);
+scene.add(new THREE.AmbientLight(0x667799,0.3));
+const sunL=new THREE.DirectionalLight(0xcfe0ff,0.4); sunL.position.set(240,40,30); sunL.target.position.set(200,0,0); scene.add(sunL,sunL.target);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const CX=200; // 展區中心 x
+const mat=(color,o)=>new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.85},o||{}));
+function add(m,x,y,z){m.position.set(x,y,z);scene.add(m);return m;}
+function addL(m,lx,y,lz){return add(m,CX+lx,y,lz);}
+
+function labelSprite(text,x,y,z,color,scaleW){
+  const cv=document.createElement('canvas');
+  cv.width=64*[...text].length+80; cv.height=150;
+  const g=cv.getContext('2d');
+  g.font='700 84px "Noto Serif TC","PMingLiU",serif';
+  g.textAlign='center'; g.fillStyle=color; g.shadowColor=color; g.shadowBlur=24;
+  g.fillText(text,cv.width/2,105);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:0.92,depthWrite:false}));
+  sp.scale.set(scaleW,scaleW*cv.height/cv.width,1);
+  sp.position.set(x,y,z); scene.add(sp); return sp;
+}
+function wrap(g,text,maxW){
+  const out=[];
+  String(text).split('\n').forEach(par=>{let line='';for(const ch of par){const t=line+ch;if(g.measureText(t).width>maxW&&line){out.push(line);line=ch;}else line=t;}out.push(line);});
+  return out;
+}
+function boardTex(title,blocks,accent,w,h){
+  const W=w||640,H=h||480, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const g=cv.getContext('2d');
+  g.fillStyle='#0d1526'; g.fillRect(0,0,W,H);
+  g.strokeStyle=accent||'#3a6ea8'; g.lineWidth=4; g.strokeRect(12,12,W-24,H-24);
+  g.fillStyle=accent||'#8fb8ff'; g.font='700 40px "Noto Serif TC",serif'; g.fillText(title,38,72);
+  let y=118;
+  blocks.forEach(b=>{
+    if(!b){y+=14;return;}
+    const size=b.size||24; g.font=`${b.bold?'700 ':''}${size}px "Noto Sans TC",sans-serif`; g.fillStyle=b.c||'#dfe8f2';
+    wrap(g,b.t,W-76).forEach(ln=>{ if(y<H-24){g.fillText(ln,38,y);} y+=size*1.5; });
+    y+=6;
+  });
+  return new THREE.CanvasTexture(cv);
+}
+function makeBoardTexture(title,lines,accent,wide){
+  const W=wide?760:560, H=wide?560:420;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const g=cv.getContext('2d');
+  g.fillStyle='#0d1526'; g.fillRect(0,0,W,H);
+  g.strokeStyle=accent||'#3a6ea8'; g.lineWidth=4; g.strokeRect(14,14,W-28,H-28);
+  g.fillStyle=accent||'#8fb8ff'; g.font='700 42px "Noto Serif TC",serif'; g.fillText(title,42,80);
+  g.fillStyle='#dfe8f2'; g.font='26px "Noto Sans TC",sans-serif';
+  lines.forEach((ln,i)=>g.fillText(ln,42,140+i*42));
+  return new THREE.CanvasTexture(cv);
+}
+function board(tex,x,y,z,w,h,face){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w||3.6,h||2.7),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+  m.position.set(x,y,z);
+  if(Array.isArray(face)) m.lookAt(face[0],y,face[1]); else if(typeof face==='number') m.rotation.y=face;
+  scene.add(m); BT.addBoard(m); return m;
+}
+function standee(m){
+  const p=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.0,0.12),mat(0x3a3020));
+  p.position.set(m.position.x,0.5,m.position.z); scene.add(p);
+}
+/* 地上的說明板（local 座標＋面向點） */
+function infoBoard(title,lines,lx,lz,face,accent,y){
+  const b=board(makeBoardTexture(title,lines,accent||TH.accent,true),CX+lx,y||2.1,lz,3.4,2.5,[CX+face[0],face[1]]); standee(b); return b;
+}
+
+/* ================= 天空／地面（依幕變色） ================= */
+const skyU={top:{value:new THREE.Color(0x02040c)},bot:{value:new THREE.Color(0x0d1a36)}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(320,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 vP;void main(){float h=clamp(vP.y*1.8+0.12,0.0,1.0);gl_FragColor=vec4(mix(bot,top,h),1.0);}'}));
+sky.position.set(CX,0,0); scene.add(sky);
+const starMat=new THREE.PointsMaterial({color:0xdfe8ff,size:0.9,transparent:true,opacity:1,fog:false,depthWrite:false});
+const stars=(function(){
+  const n=1800,pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const th=Math.random()*Math.PI*2,ph=Math.acos(Math.random()*0.97),r=280;
+    pos[i*3]=CX+r*Math.sin(ph)*Math.cos(th); pos[i*3+1]=r*Math.cos(ph)+6; pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const p=new THREE.Points(g,starMat); scene.add(p); return p;
+})();
+const groundMat=mat(0x0f1712,{roughness:1});
+const ground=add(new THREE.Mesh(new THREE.CircleGeometry(140,64),groundMat),CX,0,0); ground.rotation.x=-Math.PI/2;
+const ground4=add(new THREE.Mesh(new THREE.PlaneGeometry(60,60),mat(0x0a0f1e,{roughness:1})),800,0,0); ground4.rotation.x=-Math.PI/2;
+(function hills(){
+  const m=mat(TH.hills,{roughness:1});
+  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+Math.random()*0.2,r=95+Math.random()*30,h=8+Math.random()*16;
+    const c=new THREE.Mesh(new THREE.ConeGeometry(14+Math.random()*12,h,7),m); add(c,CX+Math.cos(a)*r,h/2-1,Math.sin(a)*r);}
+})();
+(function hedge(){
+  const n=110, g=new THREE.BoxGeometry(1.9,1.1,0.9), im=new THREE.InstancedMesh(g,mat(TH.hedge),n), d=new THREE.Object3D();
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2; d.position.set(CX+Math.cos(a)*30.2,0.55,Math.sin(a)*30.2); d.rotation.y=-a+Math.PI/2; d.updateMatrix(); im.setMatrixAt(i,d.matrix);}
+  scene.add(im);
+})();
+const plaza=add(new THREE.Mesh(new THREE.CircleGeometry(8.5,48),mat(TH.plaza,{roughness:0.95})),CX,0.02,0); plaza.rotation.x=-Math.PI/2;
+const plazaRing=add(new THREE.Mesh(new THREE.RingGeometry(8.3,8.6,64),new THREE.MeshBasicMaterial({color:TH.ring})),CX,0.03,0); plazaRing.rotation.x=-Math.PI/2;
+
+/* ================= 人物 ================= */
+function makeNPC(o){
+  const g=new THREE.Group();
+  const robe=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.55,1.35,14),mat(o.robe)); robe.position.y=0.68;
+  const chest=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.28,0.4,14),mat(o.robe)); chest.position.y=1.52;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.22,16,12),mat(o.skin||0xd8bfa4,{roughness:0.7})); head.position.y=1.98;
+  g.add(robe,chest,head);
+  if(o.ruff){const r=new THREE.Mesh(new THREE.TorusGeometry(0.25,0.08,8,20),mat(0xf2ede0)); r.rotation.x=Math.PI/2; r.position.y=1.76; g.add(r);}
+  if(o.collar){const r=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.27,0.16,14),mat(o.collar)); r.position.y=1.76; g.add(r);}
+  if(o.beard){const beard=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.24,8),mat(o.beard)); beard.position.set(0,1.76,0.13); beard.rotation.x=Math.PI; g.add(beard);}
+  /* 五官與頭髮：眼睛、眉毛、鼻子、嘴巴（正面朝 +z） */
+  const hairC=o.hair||o.beard||0x3a2a20, skin=o.skin||0xd8bfa4;
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(0.238,18,10,0,Math.PI*2,0,Math.PI/2),mat(hairC)); cap.position.y=2.0; cap.rotation.x=-0.32; g.add(cap);
+  const back=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,10),mat(hairC)); back.scale.set(1.05,1.05,0.75); back.position.set(0,1.95,-0.07); g.add(back);
+  if(o.longHair){const lh=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.42,0.12),mat(hairC)); lh.position.set(0,1.72,-0.15); g.add(lh);}
+  const white=mat(0xffffff,{roughness:0.3}), dark=mat(0x1a1410,{roughness:0.3});
+  [-1,1].forEach(sx=>{
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.038,12,10),white); eye.position.set(sx*0.075,1.99,0.182); g.add(eye);
+    const pup=new THREE.Mesh(new THREE.SphereGeometry(0.021,10,8),dark); pup.position.set(sx*0.075,1.99,0.216); g.add(pup);
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.014,0.016),mat(hairC)); brow.position.set(sx*0.075,2.045,0.2); brow.rotation.z=-sx*0.12; g.add(brow);
+  });
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(0.026,0.075,10),mat(new THREE.Color(skin).multiplyScalar(0.88).getHex())); nose.position.set(0,1.95,0.228); nose.rotation.x=Math.PI/2; g.add(nose);
+  const mouth=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.011,6,14,Math.PI),mat(0x9a3a3a)); mouth.position.set(0,1.915,0.2); mouth.rotation.z=Math.PI; g.add(mouth);
+  if(o.hat){const h=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.24,0.18,14),mat(o.hat)); h.position.y=2.18; g.add(h);}
+  if(o.glasses){const gl=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.01,6,16),mat(0x222222)); gl.position.set(0.075,1.99,0.222); const g2=gl.clone(); g2.position.x=-0.075; g.add(gl,g2);}
+  const sash=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.035,6,20),mat(o.trim||0xc9a24a,{metalness:0.4})); sash.rotation.x=Math.PI/2; sash.position.y=1.32; g.add(sash);
+  scene.add(g); return g;
+}
+const PEOPLE=CT.PEOPLE;
+const npcObjs={};
+const HOST=CT.HOST;
+function shortName(who){return (PEOPLE[who]||{name:who}).name.split('・')[0];}
+npcObjs[HOST]={g:makeNPC(PEOPLE[HOST].look||{robe:0x3a2e52}),lbl:labelSprite(shortName(HOST),0,2.75,0,'#ffd27a',1.3)};
+(CT.NPCS||[]).forEach(n=>{const g=makeNPC(PEOPLE[n.who].look||{robe:0x1e2a40}); g.position.set(CX+n.at[0],0,n.at[1]);
+  npcObjs[n.who]={g,lbl:labelSprite(shortName(n.who),CX+n.at[0],2.75,n.at[1],PEOPLE[n.who].color||'#8fb8ff',1.4*Math.min(1.6,shortName(n.who).length/2+0.4)),at:n.at};});
+function placeHost(){const p=CT.HOST_AT[Math.min(G.station+(G.assembled?1:0),CT.HOST_AT.length-1)];const o=npcObjs[HOST];o.g.position.set(CX+p[0],0,p[1]);o.lbl.position.set(CX+p[0],2.75,p[1]);}
+
+/* ================= 路線（Journey） ================= */
+const ST=CT.STATIONS, Q=CT.Q, PIECES=CT.PIECES;
+const STOP=[[0,21.5],[-11,12],[-10.5,-2],[0,7.2],[12.8,-4],[5,-15.5]];
+const STELE_PT=[-6,-15.6], PORTAL_PT=[0,-22.3], SPAWN=[0,26.5];
+const VIA=[[[0,24]],[[-5,18.5]],[[-12.5,5]],[[-6,5.2]],[[6.5,7],[11.5,1.5]],[[11,-10.5]],[[-0.5,-17.4]],[[-3.5,-20.6]]];
+const GOALS=[...STOP,STELE_PT,PORTAL_PT];
+const SEG=GOALS.map((p,i)=>[...VIA[i],p]);
+const stones=(function(){
+  const pts=[]; let prev=SPAWN;
+  SEG.forEach((seg,si)=>{seg.forEach(p=>{const dx=p[0]-prev[0],dz=p[1]-prev[1],L=Math.hypot(dx,dz),n=Math.max(1,Math.floor(L/1.15));
+    for(let k=1;k<=n;k++)pts.push({x:prev[0]+dx*k/n,z:prev[1]+dz*k/n,seg:si}); prev=p;});});
+  const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.36,0.4,0.06,10),new THREE.MeshBasicMaterial({color:0xffffff}),pts.length), d=new THREE.Object3D();
+  pts.forEach((p,i)=>{d.position.set(CX+p.x,0.04,p.z); d.updateMatrix(); im.setMatrixAt(i,d.matrix); im.setColorAt(i,new THREE.Color(TH.stoneOff));});
+  scene.add(im); return {im,pts};
+})();
+const colLit=new THREE.Color(TH.stoneLit), colDone=new THREE.Color(TH.stoneDone), colOff=new THREE.Color(TH.stoneOff);
+function goalIndex(){ if(G.station<ST.length) return G.station; return G.assembled?7:6; }
+function paintPath(){
+  const gi=goalIndex();
+  stones.pts.forEach((p,i)=>stones.im.setColorAt(i,p.seg<gi?colDone:p.seg===gi?colLit:colOff));
+  stones.im.instanceColor.needsUpdate=true;
+}
+const marker=new THREE.Group();
+(function(){const o=new THREE.Mesh(new THREE.OctahedronGeometry(0.32),new THREE.MeshBasicMaterial({color:0xffd27a}));
+  const r=new THREE.Mesh(new THREE.RingGeometry(0.9,1.05,40),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.55,side:THREE.DoubleSide}));
+  r.rotation.x=-Math.PI/2; r.position.y=-2.75; marker.add(o,r); marker.userData={o,r}; scene.add(marker);})();
+
+/* ================= 站點展板 ================= */
+const stationBoards=[];
+function stationBoardTex(i){
+  const s=ST[i], cleared=G.cleared.includes(i);
+  const acc=CT.ACTS[s.act].accent||['#ffb07a','#8fb8ff','#ffd8a0'][s.act];
+  return boardTex(`${i}・${s.name}`,[{t:'｜'+s.label,c:'#8ea3c4',size:22},{t:s.text},null,{t:'觀察：'+s.observe,c:'#ffe3a6'},
+    cleared?{t:'重點：'+s.learn,c:'#8ef0b0',bold:true}:{t:'（完成本站後，這裡會出現重點）',c:'#55637f',size:20}],acc);
+}
+function refreshBoard(i){const b=stationBoards[i];if(!b)return;b.material.map.dispose();b.material.map=stationBoardTex(i);b.material.needsUpdate=true;}
+const BOARD_AT=ROOM.boardAt||[[3.6,19.4,0,24],[-14.6,9.2,-10,11],[-9.4,3.2,-5,-1],[-4.4,8.4,0,12],[17.6,-7.6,12,-3],[1.6,-15.4,5,-12]];
+ST.forEach((s,i)=>{
+  const [x,z,fx,fz]=BOARD_AT[i];
+  const b=board(stationBoardTex(i),CX+x,2.1,z,3.4,2.55,[CX+fx,fz]); standee(b); stationBoards[i]=b;
+  labelSprite(s.name,CX+STOP[i][0],4.5,STOP[i][1],'#ffd27a',2.2*Math.min(1.5,[...s.name].length/4));
+});
+/* 大門 */
+(function(){
+  const m=mat(0x3b3428,{roughness:0.9});
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.7,4.4,0.7),m),CX-2.5,2.2,20.4);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.7,4.4,0.7),m),CX+2.5,2.2,20.4);
+  add(new THREE.Mesh(new THREE.BoxGeometry(6,0.6,0.9),m),CX,4.55,20.4);
+  labelSprite(ROOM.gateName,CX,5.4,20.4,'#ffd27a',Math.min(5.2,1.0*[...ROOM.gateName].length*0.62));
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.1,1.2,0.1),mat(0x5a4a30)),CX+4.6,0.6,24.4);
+  labelSprite('回 AVPL 大廳',CX+4.6,1.6,24.4,'#8ea3c4',1.9);
+})();
+/* 石碑 */
+const stele={slots:[],face:null};
+(function(){
+  add(new THREE.Mesh(new THREE.BoxGeometry(2,3.1,0.5),mat(0x5a5a62,{roughness:0.95})),CX-6,1.55,-18.4);
+  add(new THREE.Mesh(new THREE.BoxGeometry(2.6,0.3,1),mat(0x4a4a52)),CX-6,0.15,-18.4);
+  PIECES.forEach((p,i)=>{const s=add(new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.06),new THREE.MeshBasicMaterial({color:0x2a2f3a})),CX-6.8+i*0.4,2.7,-18.12);stele.slots.push(s);});
+  labelSprite(CT.STELE_NAME||'定律石碑',CX-6,3.6,-18.4,'#ffd27a',2.2);
+})();
+function steleUpdate(){
+  stele.slots.forEach((s,i)=>s.material.color.set(Object.keys(G.pieces).length>i?0xffd27a:0x2a2f3a));
+  if(G.assembled&&!stele.face){
+    const cv=document.createElement('canvas');cv.width=400;cv.height=420;const g=cv.getContext('2d');
+    g.fillStyle='#5a5a62';g.fillRect(0,0,400,420);g.textAlign='center';g.fillStyle='#ffe3a6';g.shadowColor='#ffd27a';g.shadowBlur=18;
+    const big=CT.CERT.big, fs=Math.min(92,Math.floor(360/Math.max(3,[...big].length*0.62)));
+    g.font=`700 ${fs}px "Noto Serif TC",serif`;g.fillText(big,200,170);
+    g.shadowBlur=0;g.fillStyle='#f2ede0';g.font='26px "Noto Serif TC",serif';
+    wrap(g,CT.CERT.line,350).slice(0,4).forEach((l,i)=>g.fillText(l,200,250+i*42));
+    stele.face=add(new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)})),CX-6,1.3,-18.13);
+  }
+}
+/* 傳送門 */
+const portal=new THREE.Group();
+(function(){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.1,10,48),new THREE.MeshBasicMaterial({color:0x8ef0b0}));
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+  const gr=g.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'rgba(220,255,240,.95)');gr.addColorStop(.5,'rgba(120,230,190,.45)');gr.addColorStop(1,'rgba(40,120,110,0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.45,40),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,side:THREE.DoubleSide,depthWrite:false}));
+  portal.add(ring,disc); portal.userData.disc=disc; portal.position.set(CX,1.8,-24.6); scene.add(portal);
+  portal.userData.lbl=labelSprite('反思展區',CX,3.9,-24.6,'#8ef0b0',2.6);
+})();
+/* 碎片 */
+const pieceObj={};
+ST.forEach((s,i)=>{
+  if(s.piece==null) return;
+  const P=PIECES[s.piece], g=new THREE.Group();
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');
+  const gr=c.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,246,210,1)');gr.addColorStop(.45,'rgba(255,210,122,.85)');gr.addColorStop(1,'rgba(255,210,122,0)');
+  c.fillStyle=gr;c.fillRect(0,0,128,128);c.fillStyle='#3a2a08';c.font=`700 ${[...P.glyph].length>1?40:56}px "Noto Serif TC",serif`;c.textAlign='center';c.fillText(P.glyph,64,82);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false})); sp.scale.set(1.3,1.3,1);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.03,6,40),new THREE.MeshBasicMaterial({color:0xffd27a}));
+  g.add(sp,ring); g.userData.ring=ring; g.position.set(CX+STOP[i][0],1.7,STOP[i][1]-1.4); g.visible=false; scene.add(g); pieceObj[i]=g;
+});
+function piecesVisible(){Object.keys(pieceObj).forEach(i=>{i=+i;pieceObj[i].visible=G.cleared.includes(i)&&!G.pieces[i];});}
+const COLLIDERS=[{x:-6,z:-18.4,r:1.4}];
+
+/* ================= 反思展區 ================= */
+function room(cx,cz,size,wallColor){
+  const h=4.6,s=size/2;
+  const m=new THREE.MeshStandardMaterial({color:wallColor,roughness:0.95,side:THREE.DoubleSide});
+  [[cx,h/2,cz-s,0],[cx,h/2,cz+s,0],[cx-s,h/2,cz,Math.PI/2],[cx+s,h/2,cz,Math.PI/2]].forEach(([x,y,z,ry])=>{
+    const w=new THREE.Mesh(new THREE.PlaneGeometry(size,h),m); w.position.set(x,y,z); w.rotation.y=ry; scene.add(w);});
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshStandardMaterial({color:0x141c30,roughness:1}));
+  fl.rotation.x=-Math.PI/2; fl.position.set(cx,0.02,cz); scene.add(fl);
+}
+const L4={boards:[]};
+(function buildL4(){
+  room(800,0,18,0x1a2030);
+  labelSprite('反思展區',800,5.0,0,'#8ef0b0',3.4);
+  const pm=mat(0x2a3450,{roughness:0.7});
+  [[0,0,'個人回饋','#8fb8ff'],[0,-4,'反思札記','#ffd27a'],[4,-2,'我的證書','#8ef0b0']].forEach(([x,z,t,c])=>{
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.55,1.0,16),pm),800+x,0.5,z); labelSprite(t,800+x,1.9,z,c,1.7);});
+})();
+const MAXSCORE=Q.length*3;
+function rankOf(score){const R=CT.RANKS.map(([p,t])=>[p*MAXSCORE/45,t]);for(const [min,t] of R) if(score>=min) return t; return R[R.length-1][1];}
+function score(){return Object.values(G.answers).reduce((a,r)=>a+(r.points||0),0);}
+function buildL4Boards(){
+  L4.boards.forEach(b=>scene.remove(b)); L4.boards=[];
+  const recLines=hooks.l4Lines?hooks.l4Lines():['（沒有紀錄）'];
+  L4.boards.push(board(makeBoardTexture(CT.L4_TITLE||'你的探究紀錄',recLines.slice(0,9),'#ffd27a',true),800-8.8,2.2,0,4.0,2.95,Math.PI/2));
+  const lines=ST.filter(s=>s.steps.length).map(s=>{const pts=s.steps.reduce((a,n)=>a+((G.answers[n]||{}).points||0),0),tries=s.steps.reduce((a,n)=>a+((G.answers[n]||{}).attempts||0),0);
+    return `${s.name}：${pts}／${s.steps.length*3} 分（作答 ${tries} 次）`;});
+  lines.push('',`總分 ${score()}／${MAXSCORE}・${rankOf(score())}`);
+  L4.boards.push(board(makeBoardTexture('你的答題歷程',lines,'#8fb8ff',true),800+8.8,2.2,0,4.0,2.95,-Math.PI/2));
+  const law=G.assembled?[...wrapPlain(CT.CERT.line,16),'',`　　${CT.CERT.big}（拼組嘗試 ${G.asmTries} 次）`,'',CT.CERT.next||'']:['（尚未拼組）'];
+  L4.boards.push(board(makeBoardTexture('你拼出的定律',law.slice(0,9),'#8ef0b0',true),800,2.2,-8.8,4.0,2.95,0));
+  L4.boards.push(board(makeBoardTexture('最後一問（不計分）',CT.LAST_Q,'#ff9a7a',true),800,2.2,8.8,4.0,2.95,Math.PI));
+}
+function wrapPlain(s,n){const out=[];let l='';for(const ch of s){l+=ch;if(l.length>=n&&/[，。、；]/.test(ch)){out.push(l);l='';}}if(l)out.push(l);return out;}
+
+/* ================= 狀態／傳送 ================= */
+const prog={}; prog['l'+LEVEL]=false;
+let zone=MAIN, uiOpen=false;
+window.__BT_state=()=>({zone,uiOpen});
+function inMain(){return zone===MAIN;}
+function setZoneVisual(){
+  const z1=inMain();
+  sky.visible=z1; stars.visible=z1;
+  scene.fog.density=z1?0.011:0.02;
+  if(!z1){scene.background.set(0x05070f); scene.fog.color.set(0x05070f);}
+  $('compass').style.display=z1&&started?'flex':'none';
+  $('tray').style.display=started?'flex':'none';
+  $('zoneName').textContent=z1?`${C.ROOM_MAP[ROOM.id].door}・${C.ROOM_MAP[ROOM.id].name}`:'反思展區';
+}
+function goto(z){
+  if(z===0) z=BT.startZone();
+  BT.onGoto(z);
+  zone=z; autoGo=false;
+  if(z===MAIN){camera.position.set(CX+SPAWN[0],1.7,SPAWN[1]); camera.rotation.set(0,0,0);}
+  else{camera.position.set(800,1.7,6); camera.rotation.set(0,0,0); buildL4Boards(); BT.filterL4(L4.boards,scene);}
+  setZoneVisual(); updatePanels();
+}
+function tpStation(i){
+  if(!inMain()){zone=MAIN;setZoneVisual();}
+  const p=GOALS[i]; const from=i>0?GOALS[i-1]:SPAWN;
+  const dx=p[0]-from[0], dz=p[1]-from[1], L=Math.hypot(dx,dz)||1;
+  camera.position.set(CX+p[0]-dx/L*1.6,1.7,p[1]-dz/L*1.6);
+  camera.rotation.set(0,Math.atan2(-dx,-dz),0);
+  BT.emit('NV','teleport','S'+i,true); autoGo=false;
+}
+function unlockReflect(){
+  BT.onUnlock(prog);
+  const row=$('m4'); row.classList.add('open'); row.querySelector('.st').textContent='○'; row.querySelector('button').disabled=false;
+}
+function markDone(){const r=$('m'+LEVEL);if(!r)return;r.querySelector('.st').textContent='✓';r.querySelector('.st').style.color='var(--ok)';}
+document.querySelectorAll('#map button[data-z]').forEach(b=>b.addEventListener('click',()=>goto(+b.dataset.z)));
+$('unlockAll').addEventListener('click',()=>{unlockReflect();toast('示範模式：反思區已開啟（不算完成本間）');});
+function renderMap(){
+  const el=$('stList');
+  const rows=ST.map((s,i)=>{const done=G.cleared.includes(i)&&(s.piece==null||G.pieces[i]);const cur=i===G.station;
+    const can=TEACHER||i<=G.station;
+    return `<div class="srow ${done?'done':''} ${cur?'cur':''}"><span class="st">${done?'✓':cur?'●':can?'○':'🔒'}</span><span class="nm">${i}・${esc(s.name)}</span><button data-st="${i}" ${can?'':'disabled'}>前往</button></div>`;});
+  rows.push(`<div class="srow ${G.assembled?'done':G.station>=ST.length?'cur':''}"><span class="st">${G.assembled?'✓':G.station>=ST.length?'●':'🔒'}</span><span class="nm">石碑・拼回定律</span><button data-st="6" ${TEACHER||G.station>=ST.length?'':'disabled'}>前往</button></div>`);
+  el.innerHTML=rows.join('');
+  el.querySelectorAll('button[data-st]').forEach(b=>b.onclick=()=>tpStation(+b.dataset.st));
+}
+function renderTray(){
+  const t=$('tray'); t.querySelectorAll('.slot').forEach(s=>s.remove());
+  PIECES.forEach((p,i)=>{const d=document.createElement('span');d.className='slot'+(Object.keys(G.pieces).length>i?' on':'');d.textContent=p.glyph;d.title=p.text;t.appendChild(d);});
+}
+(function(){ // 任務地圖可收合（手機預設收合）
+  const m=$('map'), h=m.querySelector('h3'); h.classList.add('clickable'); h.setAttribute('data-bt-skip','');
+  const mark=()=>{h.dataset.base=h.dataset.base||h.textContent; h.textContent=h.dataset.base+(m.classList.contains('min')?'　▸ 展開':'　▾');};
+  h.addEventListener('click',()=>{m.classList.toggle('min');mark();});
+  m.addEventListener('click',e=>{
+    if(!mobileControls.enabled||!e.target.closest('button[data-z],button[data-st]')) return;
+    m.classList.add('min'); mark();
+  });
+  setTimeout(()=>{ if(mobileControls.enabled) m.classList.add('min'); mark(); },0);
+})();
+
+document.querySelectorAll('.sidePanel .pcol').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('.sidePanel');p.classList.toggle('min');b.textContent=p.classList.contains('min')?'展開':'收合';}));
+/* ================= 對話框 ================= */
+const mb=$('modalBack'), md=$('modal');
+let modalMode='', modalCleanup=null;
+function openModal(html,mode){ BT.onModal(html); if(modalCleanup){modalCleanup();modalCleanup=null;}
+  md.innerHTML=html; modalMode=mode||''; mb.className=mode==='rpg'?'rpgMode':(mode||''); mb.style.display='flex'; uiOpen=true;
+  autoGo=false; document.exitPointerLock&&document.exitPointerLock(); }
+function closeModal(){ if(modalCleanup){modalCleanup();modalCleanup=null;} md.innerHTML=''; mb.style.display='none'; mb.className=''; uiOpen=false; modalMode=''; }
+mb.addEventListener('click',e=>{ if(e.target===mb&&!modalMode) closeModal(); });
+let toastTimer;
+function toast(msg,long){ msg=BT.onToast(msg);
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),long?4800:2800);
+}
+let bannerTimer;
+function banner(i){
+  const s=ST[i]; $('bAct').textContent=CT.ACTS[s.act].name; $('bName').textContent=s.name; $('bLabel').textContent=s.label+'　'+s.pre;
+  $('banner').classList.add('show'); clearTimeout(bannerTimer); bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),3400);
+}
+let typing=null;
+function talk(lines,done,endLabel){
+  let k=0, ended=false;
+  const html=()=>{const L=lines[k], P=PEOPLE[L.who]||PEOPLE.guide;
+    return `<div class="rpg"><div class="face" style="--c:${P.color}">${esc(P.glyph)}</div><div class="rtxt"><h2>${esc(P.name)}</h2><div class="sub">${esc(P.role)}</div>
+      <p id="rpgLine"></p><div class="foot"><span class="cnt">${k+1}／${lines.length}</span><button id="rpgNext">${k<lines.length-1?'繼續 ▶':esc(endLabel||'好')}</button></div></div></div>`;};
+  const bind=()=>{
+    const el=$('rpgLine'), text=lines[k].text;
+    if(settings.calm){el.textContent=text;typing=null;}
+    else{let n=0;typing=setInterval(()=>{n+=1;el.textContent=text.slice(0,n);if(n>=text.length){clearInterval(typing);typing=null;}},26);}
+    $('rpgNext').onclick=next;
+  };
+  const next=()=>{
+    if(typing){clearInterval(typing);typing=null;$('rpgLine').textContent=lines[k].text;return;}
+    if(ended) return;
+    k++; if(k<lines.length){md.innerHTML=html();bind();} else {ended=true; closeModal(); done&&done();}
+  };
+  openModal(html(),'rpg'); bind();
+  modalCleanup=()=>{if(typing){clearInterval(typing);typing=null;}};
+}
+addEventListener('keydown',e=>{ if(modalMode==='rpg'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();const b=$('rpgNext');if(b)b.click();} });
+
+/* ================= 站點邏輯 ================= */
+let hooks={tasks:{}};
+function taskDef(i){return hooks.tasks[ST[i].task];}
+function taskDone(i){
+  const s=ST[i];
+  if(s.task==='talk') return !!G.tasks['talk'+i];
+  const d=taskDef(i); return d?!!d.done():true;
+}
+function stationLabel(i){
+  const s=ST[i];
+  if(i>G.station) return `（尚未開放）${s.name}`;
+  if(G.cleared.includes(i)){ if(s.piece!=null&&!G.pieces[i]) return `蒐集：定律碎片「${PIECES[s.piece].text}」`; return `閱讀：${s.name}的重點`; }
+  if(!taskDone(i)){
+    if(s.task==='talk') return `與${shortName(s.npc||HOST)}交談`;
+    const d=taskDef(i); return d?(typeof d.label==='function'?d.label():d.label):'操作';
+  }
+  return `回答：${s.name}的提問`;
+}
+function stationAct(i){
+  const s=ST[i];
+  if(i>G.station){toast(`沿著發光的石板走，先完成「${ST[Math.min(G.station,ST.length-1)].name}」`);return;}
+  if(G.cleared.includes(i)){
+    if(s.piece!=null&&!G.pieces[i]) return collectPiece(i);
+    return talk([{who:s.npc||'guide',text:'重點：'+s.learn}]);
+  }
+  if(!taskDone(i)){
+    if(s.task==='talk') return talk(s.talk,()=>{G.tasks['talk'+i]=true;save();
+      if(!s.steps.length) clearStation(i); else showQuestion();},s.steps.length?'開始作答':'出發');
+    const d=taskDef(i);
+    if(s.talk&&!G.tasks['pre'+i]) return talk(s.talk,()=>{G.tasks['pre'+i]=true;save();d.act();},d.go||'開始');
+    return d.act();
+  }
+  showQuestion();
+}
+function clearStation(i){
+  if(!G.cleared.includes(i)) G.cleared.push(i);
+  G.qIndex=0; G.hp=3; save(); refreshBoard(i); piecesVisible(); renderMap();
+  if(ST[i].piece!=null){ sfx('collect'); toast(`★ 「${ST[i].name}」完成——定律碎片出現了，靠近後點選提示蒐集`,true); }
+  else advance();
+}
+function collectPiece(i){
+  G.pieces[i]=true; sfx('collect'); piecesVisible(); renderTray(); steleUpdate();
+  const n=Object.keys(G.pieces).length;
+  toast(`✓ 蒐集定律碎片「${PIECES[ST[i].piece].text}」（${n}／${PIECES.length}）`+(n===PIECES.length?`——帶著它們去${CT.STELE_NAME||'石碑'}`:''),true);
+  advance();
+}
+function advance(){
+  G.station=Math.min(G.station+1,ST.length); G.qIndex=0; G.hp=3; save();
+  placeHost(); paintPath(); renderMap(); updatePanels(); setEnvTarget(false);
+  hooks.onAdvance&&hooks.onAdvance(G.station);
+}
+function actNow(){ return G.station<ST.length?ST[G.station].act:2; }
+/* 任務完成時的統一提示 */
+function taskComplete(msg){ save(); sfx('good'); toast('✓ 任務：'+msg+'——回到本站看板前點選提示回答提問',true); renderMap(); }
+
+/* ================= 提問（六種題型） ================= */
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function currentQ(){const s=ST[G.station];return Q.find(q=>q.no===s.steps[G.qIndex]);}
+function heartsHTML(){return `<span class="hearts" aria-label="剩 ${G.hp} 顆心">${[0,1,2].map(i=>i<G.hp?'♥':'♡').join('')}</span>`;}
+function normNum(v){return String(v).replace(/[０-９．－]/g,c=>c==='．'?'.':c==='－'?'-':String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^\d.\-]/g,'');}
+function showQuestion(){
+  const s=ST[G.station], q=currentQ(); if(!q) return;
+  let body='';
+  if(q.type==='choice') body=`<div class="opts col">${shuffle(q.options.map((t,i)=>({t,i}))).map(o=>`<button data-i="${o.i}">${esc(o.t)}</button>`).join('')}</div>`;
+  else if(q.type==='tf') body=`<div class="opts"><button data-v="1">○ 正確</button><button data-v="0">✕ 錯誤</button></div>`;
+  else if(q.type==='multi') body=`<div class="opts col">${q.options.map((t,i)=>`<label class="mchk"><input type="checkbox" value="${i}"><span>${esc(t)}</span></label>`).join('')}</div>`;
+  else if(q.type==='fill') body=`<div class="opts fill"><input id="qFill" type="text" inputmode="decimal" autocomplete="off" placeholder="輸入數字" aria-label="答案"><span class="unit">${esc(q.unit||'')}</span></div>`;
+  else if(q.type==='match') body=`<div class="opts col">${q.pairs.map((p,i)=>`<div class="mrowq"><span>${esc(p[0])}</span><select id="qm${i}" aria-label="${esc(p[0])}"><option value="">— 選擇 —</option>${q.choices.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>`).join('')}</div>`;
+  else if(q.type==='order') body=chipsHTML(shuffle(q.items.map((t,i)=>({t,i}))),'依序點選 ↓（點下方的可以退回）');
+  const needSubmit=!['choice','tf'].includes(q.type);
+  openModal(`<div class="qhead"><span class="lv">${CT.LEVELS[q.level]}</span><span class="qno">${esc(s.name)}・第 ${G.qIndex+1}／${s.steps.length} 題</span>${heartsHTML()}</div>
+    <h2 class="qh">${esc(q.prompt)}</h2>${q.type==='multi'?'<div class="sub">可複選</div>':''}
+    ${body}<div id="qfb" class="qfb"></div>
+    <div class="foot" id="qFoot"><button id="qLeave" class="ghost">先離開</button><button id="qHint" class="ghost">提示</button>${needSubmit?'<button id="qSubmit">送出</button>':''}</div>`,'quiz');
+  $('qLeave').onclick=closeModal;
+  $('qHint').onclick=()=>{G.hints++;const f=$('qfb');f.className='qfb info';f.innerHTML='💡 '+esc(q.hint||'回到展板再看一次。');};
+  if(q.type==='choice') md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{b.classList.add('pick');const i=+b.dataset.i;judge(q,i===q.ans,i,b.textContent);});
+  if(q.type==='tf') md.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{b.classList.add('pick');judge(q,(b.dataset.v==='1')===q.answer,null,b.textContent);});
+  if(q.type==='order') bindChips();
+  if(q.type==='fill'){const f=$('qFill');f.focus();f.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('qSubmit').click();}});}
+  if(needSubmit) $('qSubmit').onclick=()=>{
+    let ok=false, txt='';
+    if(q.type==='multi'){const v=[...md.querySelectorAll('.mchk input:checked')].map(x=>+x.value);if(!v.length)return hintEmpty();
+      ok=v.sort().join(',')===[...q.answers].sort().join(','); txt=v.map(i=>q.options[i]).join('／');}
+    if(q.type==='fill'){const raw=$('qFill').value.trim(), n=parseFloat(normNum(raw));if(!raw)return hintEmpty();
+      ok=isFinite(n)&&Math.abs(n-q.num)<=q.tol; txt=raw;}
+    if(q.type==='match'){const v=q.pairs.map((_,i)=>$('qm'+i).value);if(v.some(x=>!x))return hintEmpty();
+      ok=v.every((x,i)=>x===q.pairs[i][1]); txt=q.pairs.map((p,i)=>p[0]+'→'+v[i]).join('、');}
+    if(q.type==='order'){const v=[...$('qAns').children].map(c=>+c.dataset.i);if(v.length<q.items.length)return hintEmpty('把每一個都排進去');
+      ok=v.every((x,i)=>x===i); txt=v.map(i=>q.items[i]).join(' → ');}
+    BT.answer(q.prompt,txt);
+    judge(q,ok,null,txt);
+  };
+}
+function hintEmpty(m){const f=$('qfb');f.className='qfb info';f.textContent=m||'先作答再送出喔。';}
+function chipsHTML(items,hint){
+  return `<div class="opts"><div class="olist" id="qPool">${items.map(o=>`<span class="chip" role="button" tabindex="0" data-i="${o.i}">${esc(o.t)}</span>`).join('')}</div>
+    <div class="ohint">${esc(hint)}</div><div class="olist slots" id="qAns" aria-label="你的排列"></div></div>`;
+}
+function bindChips(){
+  const pool=$('qPool'), ans=$('qAns');
+  const mv=c=>{(c.parentNode===pool?ans:pool).appendChild(c);};
+  md.querySelectorAll('.chip').forEach(c=>{c.onclick=()=>mv(c);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();mv(c);}};});
+}
+function lockInputs(){md.querySelectorAll('.opts button,.opts input,.opts select').forEach(x=>x.disabled=true);md.querySelectorAll('.chip').forEach(c=>{c.onclick=null;c.style.opacity=.6;});}
+function judge(q,ok,pick,txt){
+  const rec=G.answers[q.no]||(G.answers[q.no]={attempts:0,correct:false,points:0,wrong:[]});
+  rec.attempts++; lockInputs();
+  const fb=$('qfb'), foot=$('qFoot');
+  if(ok){
+    rec.correct=true; rec.points=rec.attempts===1?3:rec.attempts===2?2:1; sfx('good');
+    fb.className='qfb ok'; fb.innerHTML=`<b>✓ 答對了！</b>（+${rec.points} 分）<div>${esc(q.explain)}</div>${q.evidence?`<div class="ev">依據：${esc(q.evidence)}</div>`:''}`;
+    const last=G.qIndex>=ST[G.station].steps.length-1;
+    foot.innerHTML=`<button id="qNext">${last?'完成本站 ★':'下一題 ▶'}</button>`;
+    $('qNext').onclick=()=>{G.qIndex++; save(); if(G.qIndex>=ST[G.station].steps.length){closeModal();clearStation(G.station);} else showQuestion();};
+    $('qNext').focus();
+  }else{
+    rec.wrong.push(txt); G.hp=Math.max(0,G.hp-1); sfx('bad');
+    const why=q.type==='choice'?q.why[pick]:(q.type==='tf'?q.why:q.whyWrong)||'再想想看。';
+    fb.className='qfb bad'; fb.innerHTML=`<b>✗ 還不對</b>　${heartsHTML()}<div>${esc(why)}</div>`;
+    md.querySelector('.qhead .hearts').outerHTML=heartsHTML();
+    if(G.hp<=0){
+      foot.innerHTML='<button id="qRetry">回去重新觀察</button>';
+      $('qRetry').onclick=()=>{G.hp=3;save();closeModal();const s=ST[G.station];
+        talk([{who:s.npc||'guide',text:'三顆心用完了也沒關係——科學家也是一再回頭看證據。'},{who:s.npc||'guide',text:s.retry}],null,'我去看看');};
+    }else{
+      foot.innerHTML='<button id="qHint2" class="ghost">提示</button><button id="qAgain">再試一次</button>';
+      $('qHint2').onclick=()=>{G.hints++;fb.insertAdjacentHTML('beforeend',`<div class="ev">💡 ${esc(q.hint||'')}</div>`);$('qHint2').disabled=true;};
+      $('qAgain').onclick=showQuestion; $('qAgain').focus();
+    }
+  }
+  save(); renderMap();
+}
+
+/* ================= 石碑拼組＋證書 ================= */
+function openAssembly(){
+  if(Object.keys(G.pieces).length<PIECES.length){toast(`碎片還不夠（${Object.keys(G.pieces).length}／${PIECES.length}）`);return;}
+  const chips=shuffle([...PIECES.map((p,i)=>({t:p.text,i})),...CT.DECOYS.map((t,k)=>({t,i:100+k}))]);
+  openModal(`<div class="qhead"><span class="lv">詮釋整合</span><span class="qno">${esc(CT.STELE_NAME||'定律石碑')}</span></div>
+    <h2 class="qh">把五塊碎片拼回一句完整的${esc(CT.LAW_WORD||'定律')}</h2><div class="sub">小心：裡面混進了兩塊假碎片。</div>
+    ${chipsHTML(chips,'依序點選 ↓（點下方的可以退回）')}<div id="qfb" class="qfb"></div>
+    <div class="foot" id="qFoot"><button id="qLeave" class="ghost">先離開</button><button id="qSubmit">刻上石碑</button></div>`,'quiz');
+  bindChips(); $('qLeave').onclick=closeModal;
+  $('qSubmit').onclick=()=>{
+    const v=[...$('qAns').children].map(c=>+c.dataset.i), txt=[...$('qAns').children].map(c=>c.textContent).join('');
+    if(!v.length) return hintEmpty();
+    G.asmTries++; BT.answer(`拼組${CT.LAW_WORD||'定律'}：把五塊碎片拼回一句完整的${CT.LAW_WORD||'定律'}`,txt);
+    if(v.join(',')==='0,1,2,3,4'){ save(); finishAll(); }
+    else{ sfx('bad'); save(); const f=$('qfb'); f.className='qfb bad';
+      f.innerHTML=v.some(x=>x>=100)?esc(CT.ASM_DECOY_HINT||'有假碎片混進去了。回想各站的重點，哪一塊說錯了？'):'碎片都對，但順序不對。讀讀看：這句話念得通嗎？'; }
+  };
+}
+function finishAll(){
+  G.assembled=true; save(); prog['l'+LEVEL]=true; unlockReflect(); markDone();
+  closeModal(); sfx('win'); steleUpdate(); portal.visible=true; portal.userData.lbl.visible=true; paintPath(); renderMap(); placeHost();
+  toast(`★ 「${C.ROOM_MAP[ROOM.id].door}」完成——石碑上刻好了${CT.LAW_WORD||'定律'}，反思展區已開啟`,true);
+  if(CT.FINAL_AI) aiPush('bot',CT.FINAL_AI);
+  setTimeout(()=>talk(CT.FINAL_TALK,()=>showCertificate(),'領取證書'),900);
+}
+function drawCert(){
+  const K=CT.CERT;
+  const cv=document.createElement('canvas'); cv.width=1200; cv.height=840; const g=cv.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,840); gr.addColorStop(0,'#0d1630'); gr.addColorStop(1,'#1d2a4a'); g.fillStyle=gr; g.fillRect(0,0,1200,840);
+  for(let i=0;i<220;i++){g.fillStyle=`rgba(223,232,255,${Math.random()*0.5})`;g.fillRect(Math.random()*1200,Math.random()*840,1.6,1.6);}
+  g.strokeStyle='#c9a24a'; g.lineWidth=6; g.strokeRect(30,30,1140,780); g.lineWidth=2; g.strokeRect(46,46,1108,748);
+  g.textAlign='center'; g.fillStyle='#c9a24a'; g.font='22px "Noto Sans TC",sans-serif'; g.fillText(K.eyebrow,600,110);
+  g.fillStyle='#ffe3a6'; g.font='700 64px "Noto Serif TC","PMingLiU",serif'; g.fillText(K.title,600,190);
+  const s=C.getStudent()||{}; const who=s.name||(s.id?`${s.cls} 班 ${s.seat} 號`:'探究者');
+  g.fillStyle='#e6eefb'; g.font='30px "Noto Sans TC",sans-serif'; g.fillText(`茲證明　${who}`,600,270);
+  g.font='26px "Noto Sans TC",sans-serif'; g.fillStyle='#cfd8ea'; g.fillText(K.lead,600,320);
+  const fs=Math.min(96,Math.floor(1000/Math.max(4,[...K.big].length*0.9)));
+  g.fillStyle='#ffd27a'; g.shadowColor='#ffd27a'; g.shadowBlur=22; g.font=`700 ${fs}px "Noto Serif TC",serif`; g.fillText(K.big,600,450); g.shadowBlur=0;
+  g.fillStyle='#e6eefb'; g.font='26px "Noto Serif TC",serif'; wrap(g,K.line,960).slice(0,2).forEach((l,i)=>g.fillText(l,600,510+i*36));
+  const sc=score();
+  g.fillStyle='#8ef0b0'; g.font='700 34px "Noto Sans TC",sans-serif'; g.fillText(`稱號：${rankOf(sc)}`,600,600);
+  g.fillStyle='#8ea3c4'; g.font='22px "Noto Sans TC",sans-serif';
+  const d=new Date(); g.fillText(`得分 ${sc}／${MAXSCORE}　${hooks.certStats?hooks.certStats():''}　${d.getFullYear()}／${d.getMonth()+1}／${d.getDate()}`,600,648);
+  g.fillStyle='#c9a24a'; g.font='italic 24px serif'; g.fillText(K.signs[0],370,740); g.fillText(K.signs[1],830,740);
+  g.strokeStyle='#c9a24a'; g.lineWidth=1.5; [[270,470],[730,930]].forEach(([a,b])=>{g.beginPath();g.moveTo(a,705);g.lineTo(b,705);g.stroke();});
+  g.beginPath(); g.arc(600,720,52,0,Math.PI*2); g.strokeStyle='#d8643a'; g.lineWidth=4; g.stroke();
+  g.fillStyle='#d8643a'; g.font=`700 ${[...K.seal].length>2?24:30}px "Noto Serif TC",serif`; g.fillText(K.seal,600,731);
+  return cv;
+}
+function showCertificate(){
+  if(!G.assembled){toast('拼回石碑上的定律之後，就能領取證書');return;}
+  if(!G.certAt){G.certAt=new Date().toISOString();save();}
+  const cv=drawCert(), url=cv.toDataURL('image/png');
+  openModal(`<h2>${esc(CT.CERT.title.replace(/\s/g,''))}</h2><div class="sub">${esc(rankOf(score()))}・${score()}／${MAXSCORE} 分</div><img id="certImg" src="${url}" alt="證書">
+    <div class="foot"><button id="certDl">下載證書</button><button id="certGo">前往反思展區</button><button id="certClose">關閉</button></div>`);
+  $('certDl').onclick=()=>{const a=document.createElement('a');a.href=url;const s=C.getStudent()||{};a.download=`${CT.CERT.title.replace(/\s/g,'')}_${s.id||ROOM.id}.png`;document.body.appendChild(a);a.click();a.remove();};
+  $('certGo').onclick=()=>{closeModal();goto(4);};
+  $('certClose').onclick=closeModal;
+}
+
+/* ================= AI 虛擬教師 ================= */
+const aiPanel=$('aiPanel'), aiMsgs=$('aiMsgs');
+const aiHistory=[];
+$('aiBtn').addEventListener('click',()=>{
+  aiPanel.style.display=aiPanel.style.display==='flex'?'none':'flex';
+  if(aiMsgs.children.length===0) aiPush('sys','AI 老師在此。卡住的時候問我——但我只反問，不給答案。');
+});
+$('aiClose').addEventListener('click',()=>aiPanel.style.display='none');
+let aiKey='';
+$('aiGear').addEventListener('click',()=>{const r=$('aiKeyRow');r.style.display=r.style.display==='none'?'block':'none';});
+$('aiKeySave').addEventListener('click',()=>{
+  aiKey=$('aiKeyIn').value.trim(); $('aiKeyRow').style.display='none';
+  aiPush('sys',aiKey?'API Key 已套用——現在可以直接問答了。':'已清除 Key，改用內建引導。');
+});
+function aiPush(role,text){ BT.onAI(role,text);
+  aiPanel.style.display='flex';
+  const d=document.createElement('div'); d.className='aim '+role; d.textContent=text;
+  aiMsgs.appendChild(d); aiMsgs.scrollTop=1e5;
+}
+function stateBrief(){
+  const extra=hooks.brief?hooks.brief():'';
+  if(!inMain()) return `目前在反思展區。總分 ${score()}／${MAXSCORE}，已拼出定律：${G.assembled}。${extra}`;
+  const i=G.station, s=ST[i];
+  const q=s&&taskDone(i)&&!G.cleared.includes(i)?currentQ():null, rec=q?G.answers[q.no]:null;
+  return `目前在第 ${i} 站「${s?s.name:'石碑'}」，任務${s?(taskDone(i)?'已完成':'未完成：'+s.observe):''}。`+
+    (q?`正在作答：「${q.prompt}」（${CT.LEVELS[q.level]}），已錯 ${rec?rec.wrong.length:0} 次，剩 ${G.hp} 顆心。`:'')+
+    `碎片 ${Object.keys(G.pieces).length}/5。${extra}`;
+}
+let aiBusy=false;
+async function askAI(userText,hideUser){
+  if(aiBusy) return; aiBusy=true;
+  if(!hideUser) aiPush('user',userText); else aiPush('sys','（正在整理你的學習歷程…）');
+  const typingEl=document.createElement('div'); typingEl.className='aim sys'; typingEl.textContent='思考中…';
+  aiMsgs.appendChild(typingEl); aiMsgs.scrollTop=1e5;
+  aiHistory.push({role:'user',content:userText});
+  try{
+    const headers={'Content-Type':'application/json'};
+    if(aiKey){headers['x-api-key']=aiKey;headers['anthropic-version']='2023-06-01';headers['anthropic-dangerous-direct-browser-access']='true';}
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({
+      model:'claude-sonnet-4-6',max_tokens:1000,
+      system:'你是高中物理 3D 虛擬展間中的 AI 虛擬教師。'+ROOM.aiTopic+'嚴格規則：使用繁體中文；蘇格拉底式引導，絕不直接說出答案或規律本身；每次回覆不超過兩句話；以學生目前的處境為素材提問。目前學生狀態：'+stateBrief(),
+      messages:aiHistory.slice(-10)})});
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    if(!text) throw new Error('empty');
+    typingEl.remove(); aiPush('bot',text); aiHistory.push({role:'assistant',content:text});
+  }catch(err){
+    typingEl.remove();
+    const F=CT.FALLBACK;
+    const hs=!inMain()?(F.reflect||['看看你的答題歷程：哪一站錯最多次？當時你是怎麼想的？']):(F[Math.min(G.station,6)]||F[0]);
+    aiPush('bot','（離線引導）'+hs[Math.floor(Math.random()*hs.length)]);
+    if(!window.__aiNoticeShown){window.__aiNoticeShown=true;aiPush('sys','目前連不上 AI，改用內建引導。想要真 AI 問答：在 Claude.ai 中開啟本檔，或按 ⚙ 填入自己的 API Key。');}
+  }
+  aiBusy=false;
+}
+function sendAI(){const v=$('aiInput').value.trim();if(!v)return;$('aiInput').value='';askAI(v);}
+$('aiForm').addEventListener('submit',e=>{e.preventDefault();sendAI();});
+$('aiInput').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendAI();}});
+$('aiKeyIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('aiKeySave').click();}});
+function aiSummary(){askAI(`請根據以下學習歷程，給這位學生 3 句以內的個人化回饋（指出探究行為的亮點與可深化處，仍不直接教答案）：${stateBrief()}　各題作答：${Object.entries(G.answers).map(([n,r])=>`Q${n} ${r.attempts}次${r.correct?'答對':'未對'}`).join('、')}`.slice(0,900),true);}
+
+/* ================= 設定面板 ================= */
+$('gearBtn').addEventListener('click',()=>{const p=$('setPanel');p.style.display=p.style.display==='block'?'none':'block';});
+$('sSound').checked=settings.sound; $('sVol').value=settings.volume; $('sQual').value=settings.quality; $('sCalm').checked=settings.calm;
+$('sSound').onchange=e=>{settings.sound=e.target.checked;ws(SET_KEY,settings);sfx('tick');};
+$('sVol').oninput=e=>{settings.volume=+e.target.value;ws(SET_KEY,settings);};
+$('sQual').onchange=e=>{settings.quality=e.target.value;ws(SET_KEY,settings);applyQuality();};
+$('sCalm').onchange=e=>{settings.calm=e.target.checked;ws(SET_KEY,settings);};
+let confirmReset=false;
+$('sReset').onclick=()=>{ if(!confirmReset){confirmReset=true;$('sReset').textContent='再按一次確認清除';setTimeout(()=>{confirmReset=false;$('sReset').textContent='清除本間進度，重新開始';},3000);return;}
+  G=fresh(); save(); location.reload(); };
+
+/* ================= 控制 ================= */
+const keys={};
+let autoGo=false, started=false;
+addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select') return;
+  keys[e.code]=true;
+  if(e.code.startsWith('Arrow')) e.preventDefault();
+  if(uiOpen||!started||mobileControls.blocked) return;
+  if(['KeyW','KeyA','KeyS','KeyD'].includes(e.code)) setAuto(false);
+  if(e.code==='KeyH') goto(0);
+  if(e.code==='KeyE'&&nearInteract) BT.interact(nearInteract);
+  hooks.onKey&&hooks.onKey(e);
+});
+addEventListener('keyup',e=>{keys[e.code]=false;});
+let locked=false;
+const isTouch=matchMedia('(pointer: coarse)').matches;
+function lockPointer(){
+  if(isTouch||locked||!canvas.requestPointerLock) return;
+  canvas.requestPointerLock()?.catch(()=>{});
+}
+canvas.addEventListener('click',()=>{if(!uiOpen&&started&&!mobileControls.blocked)lockPointer();});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;});
+addEventListener('mousemove',e=>{
+  if(!locked) return;
+  camera.rotation.y-=e.movementX*0.0022; camera.rotation.x-=e.movementY*0.0022;
+  camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x));
+});
+const mobileControls=createAvplTouchControls({
+  canvas,
+  canExplore:()=>started&&!uiOpen&&$('aiPanel').style.display!=='flex'
+    &&$('setPanel').style.display!=='block'&&!document.querySelector('.bt-ov.show'),
+  cancelAuto:()=>{if(autoGo) setAuto(false);},
+  rotate:(dx,dy)=>{
+    camera.rotation.y-=dx*0.005;
+    camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x-dy*0.005));
+  },
+  noteInput:BT.noteInput
+});
+$('prompt').addEventListener('click',()=>{if(nearInteract&&!uiOpen&&!mobileControls.blocked)BT.interact(nearInteract);});
+$('prompt').style.pointerEvents='auto';
+function setAuto(on){autoGo=on;$('autoGo').classList.toggle('on',on);$('autoGo').textContent=on?'停止':'自動前往';}
+$('autoGo').addEventListener('click',()=>{ if(uiOpen) return; setAuto(!autoGo); if(autoGo) BT.emit('NV','autowalk','G'+goalIndex(),true); });
+
+/* ================= 幕／氛圍 ================= */
+let envT=null;
+function setEnvTarget(snap){
+  const A=CT.ACTS[actNow()];
+  envT={top:new THREE.Color(A.top),bot:new THREE.Color(A.bot),fog:new THREE.Color(A.fog),hs:new THREE.Color(A.hemiSky),hg:new THREE.Color(A.hemiGround),sun:new THREE.Color(A.sun),gr:new THREE.Color(A.ground),hemi:A.hemi,sunI:A.sunI,stars:A.stars};
+  if(snap){skyU.top.value.copy(envT.top);skyU.bot.value.copy(envT.bot);scene.fog.color.copy(envT.fog);hemi.color.copy(envT.hs);hemi.groundColor.copy(envT.hg);
+    hemi.intensity=envT.hemi;sunL.color.copy(envT.sun);sunL.intensity=envT.sunI;starMat.opacity=envT.stars;groundMat.color.copy(envT.gr);}
+}
+function envStep(dt){
+  if(!envT||!inMain()) return;
+  const k=settings.calm?1:Math.min(1,dt*0.8);
+  skyU.top.value.lerp(envT.top,k); skyU.bot.value.lerp(envT.bot,k); scene.fog.color.lerp(envT.fog,k);
+  hemi.color.lerp(envT.hs,k); hemi.groundColor.lerp(envT.hg,k); sunL.color.lerp(envT.sun,k); groundMat.color.lerp(envT.gr,k);
+  hemi.intensity+=(envT.hemi-hemi.intensity)*k; sunL.intensity+=(envT.sunI-sunL.intensity)*k; starMat.opacity+=(envT.stars-starMat.opacity)*k;
+  scene.background.copy(skyU.bot.value);
+}
+
+/* ================= 側欄面板 ================= */
+function updatePanels(){
+  const want=(inMain()&&started&&hooks.panel)?hooks.panel():null;
+  (hooks.panels||[]).forEach(id=>{const el=$(id);if(el)el.style.display=(id===want)?'block':'none';});
+  hooks.refreshPanel&&hooks.refreshPanel();
+}
+
+/* ================= 給展間模組的 API ================= */
+const api={THREE,scene,camera,CX,V3,$,esc,C,BT,ROOM,CT,
+  add,addL,mat,labelSprite,boardTex,makeBoardTexture,board,standee,infoBoard,makeNPC,wrap,
+  get G(){return G;}, get R(){return G.r;}, save,toast,talk,openModal,closeModal,md:()=>md,sfx,aiPush,
+  showQuestion,renderMap,updatePanels,taskComplete,setModalCleanup:f=>{modalCleanup=f;},
+  station:()=>G.station, inMain, uiOpen:()=>uiOpen, started:()=>started, settings, shuffle,
+  addCollider:(x,z,r)=>COLLIDERS.push({x,z,r}),
+  isCurrent:(i)=>G.station===i&&!G.cleared.includes(i)};
+hooks=Object.assign({tasks:{}},ROOM.build(api)||{});
+
+/* ================= 互動點 ================= */
+const interactables=[];
+ST.forEach((s,i)=>interactables.push({station:true,x:STOP[i][0],z:STOP[i][1],r:2.6,zone:MAIN,label:()=>stationLabel(i),act:()=>stationAct(i)}));
+interactables.push(
+  {x:()=>npcObjs[HOST].g.position.x-CX,z:()=>npcObjs[HOST].g.position.z,r:2.2,zone:MAIN,label:()=>`與${shortName(HOST)}交談`,act:()=>hostChat(),show:()=>!isStationNpc(HOST)},
+  ...(CT.NPCS||[]).map(n=>({x:n.at[0],z:n.at[1],r:2.0,zone:MAIN,label:()=>`與${shortName(n.who)}交談`,
+    act:()=>{const c=PEOPLE[n.who].chat;talk([{who:n.who,text:typeof c==='function'?c(api):c}]);},show:()=>!isStationNpc(n.who)})),
+  {station:true,x:STELE_PT[0],z:STELE_PT[1],r:2.4,zone:MAIN,label:()=>G.assembled?`閱讀：石碑上的${CT.LAW_WORD||'定律'}`:`回答：把碎片拼回石碑上的${CT.LAW_WORD||'定律'}`,act:()=>G.assembled?showCertificate():(G.station>=ST.length||TEACHER?openAssembly():toast('先蒐集五塊碎片'))},
+  {station:true,x:PORTAL_PT[0],z:PORTAL_PT[1],r:2.6,zone:MAIN,label:()=>'進入：反思展區',act:()=>goto(4),show:()=>G.assembled||TEACHER},
+  {x:4.6,z:24.4,r:1.9,zone:MAIN,label:()=>BT.exitLabel,act:()=>BT.leave()},
+  {x:800-CX,z:0,r:1.9,zone:4,label:()=>'請 AI 老師給我個人回饋',act:aiSummary},
+  {x:800-CX,z:-4,r:1.9,zone:4,label:()=>'反思札記與學習歷程',act:()=>BT.reflect()},
+  {x:800-CX+4,z:-2,r:1.9,zone:4,label:()=>'閱讀：我的證書',act:showCertificate},
+  {x:800-CX,z:8.3,r:1.8,zone:4,label:()=>BT.exitLabel,act:()=>BT.leave()},
+  ...(hooks.interactables||[]).map(it=>Object.assign({zone:MAIN},it))
+);
+function isStationNpc(who){
+  const i=G.station; if(i>=ST.length) return false;
+  const s=ST[i]; if((s.npc||null)!==who) return false;
+  const p=STOP[i], np=npcObjs[who].g.position;
+  return Math.hypot(np.x-CX-p[0],np.z-p[1])<3.5;
+}
+function hostChat(){ const L=CT.HOST_CHAT; talk([{who:HOST,text:L[Math.min(G.assembled?7:G.station,L.length-1)]}]); }
+interactables.forEach(it=>{const fn=it.label;delete it.label;Object.defineProperty(it,'label',{get:fn,enumerable:true});});
+let nearInteract=null;
+
+/* ================= 主迴圈 ================= */
+const clock=new THREE.Clock();
+function goalPos(){return GOALS[goalIndex()];}
+function goalText(){
+  const gi=goalIndex();
+  if(gi>=7) return ['反思展區','進入'];
+  if(gi===6) return [CT.STELE_NAME||'石碑',`拼回${CT.LAW_WORD||'定律'}`];
+  const s=ST[gi];
+  if(G.cleared.includes(gi)) return [s.name,'蒐集碎片'];
+  if(!taskDone(gi)){
+    if(s.task==='talk') return [s.name,'交談'];
+    const d=taskDef(gi); return [s.name,d&&d.what?d.what():'完成任務'];
+  }
+  return [s.name,'回答提問'];
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const rawDt=clock.getDelta(), dt=Math.min(rawDt,0.05), realDt=Math.min(rawDt,0.25), t=clock.elapsedTime;
+  mobileControls.update();
+  if(!uiOpen&&started&&!mobileControls.blocked){
+    const speed=(keys['ShiftLeft']||keys['ShiftRight'])?11:5.2, lookSpd=1.9;
+    if(keys['ArrowLeft']||mobileControls.look==='left')  camera.rotation.y+=lookSpd*dt;
+    if(keys['ArrowRight']||mobileControls.look==='right') camera.rotation.y-=lookSpd*dt;
+    if(keys['ArrowUp']||mobileControls.look==='up')    camera.rotation.x+=lookSpd*0.8*dt;
+    if(keys['ArrowDown']||mobileControls.look==='down')  camera.rotation.x-=lookSpd*0.8*dt;
+    camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x));
+    let fw=0,st=0;
+    if(keys['KeyW'])fw+=1; if(keys['KeyS'])fw-=1; if(keys['KeyA'])st-=1; if(keys['KeyD'])st+=1;
+    if(mobileControls.move==='up')fw+=1;
+    if(mobileControls.move==='down')fw-=1;
+    if(mobileControls.move==='left')st-=1;
+    if(mobileControls.move==='right')st+=1;
+    const yaw=camera.rotation.y;
+    camera.position.x+=(-Math.sin(yaw)*fw+Math.cos(yaw)*st)*speed*dt;
+    camera.position.z+=(-Math.cos(yaw)*fw-Math.sin(yaw)*st)*speed*dt;
+    if(autoGo&&inMain()){
+      const gp=goalPos(), lx=camera.position.x-CX, lz=camera.position.z, dG=Math.hypot(gp[0]-lx,gp[1]-lz);
+      if(dG<1.9){setAuto(false);}
+      else{
+        const seg=SEG[goalIndex()]; let tgt=gp;
+        for(const p of seg){ if(Math.hypot(gp[0]-p[0],gp[1]-p[1])<dG-0.5&&Math.hypot(p[0]-lx,p[1]-lz)>1.0){tgt=p;break;} }
+        const dx=tgt[0]-lx, dz=tgt[1]-lz, L=Math.hypot(dx,dz)||1, want=Math.atan2(-dx,-dz);
+        let dy=want-camera.rotation.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+        camera.rotation.y+=dy*Math.min(1,dt*4); camera.rotation.x*=0.9;
+        camera.position.x+=dx/L*4.6*dt; camera.position.z+=dz/L*4.6*dt;
+      }
+    }
+    camera.position.y=1.7;
+  }
+  const px=camera.position.x, pz=camera.position.z;
+  zone=px<500?MAIN:4;
+  if(inMain()){
+    let lx=px-CX, lz=pz; const d=Math.hypot(lx,lz); if(d>29){lx*=29/d;lz*=29/d;}
+    for(const c of COLLIDERS){const dx=lx-c.x,dz=lz-c.z,dd=Math.hypot(dx,dz);if(dd<c.r&&dd>0.001){lx=c.x+dx/dd*c.r;lz=c.z+dz/dd*c.r;}}
+    camera.position.x=CX+lx; camera.position.z=lz;
+  }else{camera.position.x=Math.max(800-8.4,Math.min(800+8.4,px));camera.position.z=Math.max(-8.4,Math.min(8.4,pz));}
+
+  envStep(dt);
+  const calm=settings.calm;
+  if(hooks.update) hooks.update(dt,t,realDt);
+  if(inMain()&&started){
+    const gp=goalPos();
+    marker.position.set(CX+gp[0],(calm?3.2:3.2+Math.sin(t*2)*0.12),gp[1]);
+    marker.userData.o.rotation.y=t*1.2;
+    marker.visible=Math.hypot(gp[0]-(px-CX),gp[1]-pz)>1.6;
+  }else marker.visible=false;
+  portal.userData.disc.rotation.z=t*0.6;
+  Object.values(pieceObj).forEach(o=>{if(o.visible){o.userData.ring.rotation.y=t*1.5;o.position.y=1.7+(calm?0:Math.sin(t*2.2)*0.12);}});
+  Object.values(npcObjs).forEach(({g:n})=>{const dx=px-n.position.x,dz=pz-n.position.z;if(Math.hypot(dx,dz)<7){const want=Math.atan2(dx,dz);let d=want-n.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.rotation.y+=d*Math.min(1,dt*3);}});
+  if(started&&inMain()&&G.station<ST.length&&!G.seen.includes(G.station)){
+    const p=STOP[G.station]; if(Math.hypot(p[0]-(px-CX),p[1]-pz)<9){G.seen.push(G.station);save();banner(G.station);setEnvTarget(false);}
+  }
+  if(started&&inMain()){
+    const gp=goalPos(), dx=gp[0]-(px-CX), dz=gp[1]-pz, dist=Math.hypot(dx,dz);
+    const fx=-Math.sin(camera.rotation.y), fz=-Math.cos(camera.rotation.y);
+    const ang=Math.atan2(fx*dz-fz*dx,fx*dx+fz*dz);
+    $('cArr').style.transform=`rotate(${(ang*180/Math.PI).toFixed(0)}deg)`;
+    const [nm,what]=goalText();
+    const txt=`下一站 <b>${esc(nm)}</b>・${esc(what)}・${dist.toFixed(0)} 公尺`;
+    if($('cTxt').dataset.v!==txt){$('cTxt').innerHTML=txt;$('cTxt').dataset.v=txt;}
+  }
+  nearInteract=null; let best=1e9;
+  if(started) for(const it of interactables){
+    if(it.zone!==zone) continue; if(it.show&&!it.show()) continue;
+    const ix=CX+(typeof it.x==='function'?it.x():it.x), iz=typeof it.z==='function'?it.z():it.z;
+    const d=Math.hypot(px-ix,pz-iz), pri=d-(it.station?1.2:0);
+    if(d<it.r&&pri<best){best=pri;nearInteract=it;}
+  }
+  const pr=$('prompt');
+  if(nearInteract&&!uiOpen&&!mobileControls.blocked){const s=(mobileControls.enabled?'點選互動：':'按 E：')+nearInteract.label;pr.style.display='block';if(pr.textContent!==s)pr.textContent=s;}
+  else pr.style.display='none';
+  renderer.render(scene,camera);
+}
+
+/* ================= 啟動 ================= */
+function begin(resume){
+  if(resume){const g=loadSaved();if(g)G=g;}
+  else{const keepSid=sid();G=fresh();G.sid=keepSid;}
+  save();
+  if(G.assembled){prog['l'+LEVEL]=true;unlockReflect();markDone();}
+  placeHost(); paintPath(); piecesVisible(); renderMap(); renderTray(); steleUpdate();
+  ST.forEach((_,i)=>refreshBoard(i));
+  portal.visible=G.assembled||TEACHER; portal.userData.lbl.visible=portal.visible;
+  setEnvTarget(true);
+  $('gearBtn').style.display='block';
+  started=true; goto(MAIN);
+  hooks.onBegin&&hooks.onBegin(resume);
+  if(G.station===0&&!G.tasks.talk0){ setTimeout(()=>{banner(0);if(!G.seen.includes(0))G.seen.push(0);toast(CT.START_TOAST,true);},600); }
+  else toast(`歡迎回來——目前在第 ${G.station} 站`,true);
+  lockPointer();
+}
+$('startBtn').addEventListener('click',()=>{
+  $('intro').classList.add('hide');
+  const g=loadSaved();
+  if(g&&(g.station>0||g.assembled)){
+    openModal(`<h2>繼續上次的旅程？</h2><div class="sub">這台裝置上有你在本間的進度</div>
+      <p>上次走到第 ${g.station} 站${g.assembled?'（已拼出定律）':''}，得分 ${Object.values(g.answers).reduce((a,r)=>a+(r.points||0),0)}。</p>
+      <div class="foot"><button id="rsNo">重新開始</button><button id="rsYes">繼續</button></div>`,'quiz');
+    $('rsYes').onclick=()=>{closeModal();begin(true);};
+    $('rsNo').onclick=()=>{closeModal();begin(false);};
+  }else begin(false);
+});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyQuality();});
+camera.position.set(CX+11,6,24); camera.lookAt(CX,1.5,0);
+setEnvTarget(true); paintPath(); portal.visible=false; portal.userData.lbl.visible=false; renderMap(); renderTray(); placeHost();
+window.__avpl={get G(){return G;},ST,Q,goto,tpStation,stationAct,openAssembly,showCertificate,hooks,closeModal,updatePanels,isOpen:()=>uiOpen,mode:()=>modalMode,
+  debugTask:(name)=>hooks.debug&&hooks.debug(name)};
+animate();
+})();
+
+</script>
+</body>
+</html>
