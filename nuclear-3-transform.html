@@ -281,9 +281,9 @@
 <div id="aiPanel">
   <header><span>AI 虛擬教師</span><span><button id="aiGear" title="API 設定">⚙</button><button id="aiClose">✕</button></span></header>
   <div id="aiKeyRow" style="display:none;padding:8px 12px;border-bottom:1px solid var(--line)">
-    <div style="font-size:11px;color:var(--ink-dim);margin-bottom:5px;line-height:1.6">在 Claude.ai 中開啟本檔可直接對話。若在本機開啟，可填入自己的 Anthropic API Key（只存在此頁記憶體，重新整理即清除）：</div>
+    <div style="font-size:11px;color:var(--ink-dim);margin-bottom:5px;line-height:1.6">已預設連線至 AVPL 雲端 RAG 教師伺服器（免 API Key）。如需自訂伺服器網址或清空改用離線內建引導，可於此調整：</div>
     <div style="display:flex;gap:6px">
-      <input id="aiKeyIn" type="password" placeholder="sk-ant-…" style="flex:1;background:#0a1224;border:1px solid var(--line);border-radius:3px;color:var(--ink);padding:5px 8px;font-size:12px">
+      <input id="aiKeyIn" type="text" placeholder="https://avpl-tutor.cloud.run/api/chat" style="flex:1;background:#0a1224;border:1px solid var(--line);border-radius:3px;color:var(--ink);padding:5px 8px;font-size:12px">
       <button id="aiKeySave" style="background:transparent;border:1px solid var(--field);color:var(--field);border-radius:3px;padding:4px 10px;font-size:12px;cursor:pointer">套用</button>
     </div>
   </div>
@@ -1836,12 +1836,26 @@ $('aiBtn').addEventListener('click',()=>{
   if(aiMsgs.children.length===0) aiPush('sys','AI 老師在此。卡住的時候問我——但我只反問，不給答案。');
 });
 $('aiClose').addEventListener('click',()=>aiPanel.style.display='none');
-let aiKey='';
-$('aiGear').addEventListener('click',()=>{const r=$('aiKeyRow');r.style.display=r.style.display==='none'?'block':'none';});
+const DEFAULT_AI_API='https://avpl-tutor.cloud.run/api/chat';
+let aiApiUrl=DEFAULT_AI_API;
+$('aiKeyIn').value=aiApiUrl;
+$('aiGear').addEventListener('click',()=>{const r=$('aiKeyRow');r.style.display=r.style.display==='none'?'block':'none';if(r.style.display==='block')$('aiKeyIn').value=aiApiUrl;});
 $('aiKeySave').addEventListener('click',()=>{
-  aiKey=$('aiKeyIn').value.trim(); $('aiKeyRow').style.display='none';
-  aiPush('sys',aiKey?'API Key 已套用——現在可以直接問答了。':'已清除 Key，改用內建引導。');
+  aiApiUrl=$('aiKeyIn').value.trim(); $('aiKeyRow').style.display='none';
+  aiPush('sys',aiApiUrl?'已切換 AI 伺服器網址。':'已停用雲端 AI，改用展間內建引導。');
 });
+function getStudentCode(){
+  const qp=new URLSearchParams(location.search);
+  const g=(qp.get('group')||qp.get('mode')||'').trim().toLowerCase();
+  if(g==='control'||g==='ctrl') return 'CTRL';
+  const st=C&&C.getStudent?C.getStudent():null;
+  return (st&&st.id)||'';
+}
+function pickFallback(){
+  const F=CT.FALLBACK;
+  const hs=!inMain()?(F.reflect||['看看你的答題歷程：哪一站錯最多次？當時你是怎麼想的？']):(F[Math.min(G.station,6)]||F[0]);
+  return hs[Math.floor(Math.random()*hs.length)];
+}
 function aiPush(role,text){ BT.onAI(role,text);
   aiPanel.style.display='flex';
   const d=document.createElement('div'); d.className='aim '+role; d.textContent=text;
@@ -1862,24 +1876,49 @@ async function askAI(userText,hideUser){
   if(!hideUser) aiPush('user',userText); else aiPush('sys','（正在整理你的學習歷程…）');
   const typingEl=document.createElement('div'); typingEl.className='aim sys'; typingEl.textContent='思考中…';
   aiMsgs.appendChild(typingEl); aiMsgs.scrollTop=1e5;
-  aiHistory.push({role:'user',content:userText});
+  const priorHistory=aiHistory.slice(-10);
   try{
-    const headers={'Content-Type':'application/json'};
-    if(aiKey){headers['x-api-key']=aiKey;headers['anthropic-version']='2023-06-01';headers['anthropic-dangerous-direct-browser-access']='true';}
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({
-      model:'claude-sonnet-4-6',max_tokens:1000,
-      system:'你是高中物理 3D 虛擬展間中的 AI 虛擬教師。'+ROOM.aiTopic+'嚴格規則：使用繁體中文；蘇格拉底式引導，絕不直接說出答案或規律本身；每次回覆不超過兩句話；以學生目前的處境為素材提問。目前學生狀態：'+stateBrief(),
-      messages:aiHistory.slice(-10)})});
-    const data=await res.json();
-    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
-    if(!text) throw new Error('empty');
-    typingEl.remove(); aiPush('bot',text); aiHistory.push({role:'assistant',content:text});
+    if(!aiApiUrl) throw new Error('offline_manual');
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),20000);
+    let res;
+    try{
+      res=await fetch(aiApiUrl,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        signal:ctrl.signal,
+        body:JSON.stringify({
+          roomId:(window.BT_CFG&&window.BT_CFG.room)||(ROOM&&ROOM.id)||'ALL',
+          studentCode:getStudentCode(),
+          stateBrief:stateBrief(),
+          userText,
+          history:priorHistory
+        })
+      });
+    }finally{clearTimeout(timer);}
+    const data=await res.json().catch(()=>({}));
+    if(data&&data.source==='control_static'){
+      typingEl.remove();
+      aiPush('bot','（靜態引導）'+pickFallback());
+      aiBusy=false; return;
+    }
+    if(res.status===429||data.source==='fallback_quota'){
+      typingEl.remove();
+      if(data.error) aiPush('sys',data.error);
+      aiPush('bot','（內建引導）'+pickFallback());
+      aiBusy=false; return;
+    }
+    const text=typeof data.reply==='string'?data.reply.trim():'';
+    if(!res.ok||!data.ok||!text) throw new Error(data.error||'empty');
+    typingEl.remove(); aiPush('bot',text);
+    aiHistory.push({role:'user',content:userText},{role:'assistant',content:text});
   }catch(err){
     typingEl.remove();
-    const F=CT.FALLBACK;
-    const hs=!inMain()?(F.reflect||['看看你的答題歷程：哪一站錯最多次？當時你是怎麼想的？']):(F[Math.min(G.station,6)]||F[0]);
-    aiPush('bot','（離線引導）'+hs[Math.floor(Math.random()*hs.length)]);
-    if(!window.__aiNoticeShown){window.__aiNoticeShown=true;aiPush('sys','目前連不上 AI，改用內建引導。想要真 AI 問答：在 Claude.ai 中開啟本檔，或按 ⚙ 填入自己的 API Key。');}
+    aiPush('bot','（離線引導）'+pickFallback());
+    if(err&&err.message!=='offline_manual'&&!window.__aiNoticeShown){
+      window.__aiNoticeShown=true;
+      aiPush('sys','目前暫時連不上雲端 AI 教師，已自動改用展間內建引導。');
+    }
   }
   aiBusy=false;
 }
